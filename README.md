@@ -1,4 +1,16 @@
-# Socius Studentium — Test mashq
+# Socius Studentium
+
+Talabalar hamrohi: Telegram Mini App.
+
+## Bo'limlar
+
+- `index.html` — bosh menyu
+- `test.html` — Test mashq
+- `kitoblar.html` — Kitoblarim: PDF/DOCX/TXT kitob o'quvchi (qidirish, xatcho'p, belgilash, izohlar, mundarija, tungi rejim). Kitoblar qurilmaning o'zida (IndexedDB) saqlanadi.
+
+---
+
+## Test mashq
 
 **Creator: Karimboyev Mirzabek**
 

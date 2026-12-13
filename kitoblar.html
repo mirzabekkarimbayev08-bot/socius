@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitoblarim — Socius Studentium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0c1130);--card:light-dark(#fff,#151b44);--ink:light-dark(#11152f,#eef0ff);--mut:light-dark(#5a5f84,#a3a8cf);--line:light-dark(#e1e4f1,#29316a);--pri:light-dark(#2340ff,#6e80ff);--pri2:light-dark(#e8ecff,#1f2a6e);--acc:#ffc83d;--bad:light-dark(#d93a40,#ff6b70);--paper:light-dark(#fffdf8,#14183a);--top:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--pri2);color:var(--pri);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--pri);color:#fff}.btn.d{color:var(--bad);background:transparent;border:1px solid var(--line)}
+input[type=text],input[type=search],textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
+.tg{--top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:calc(18px + var(--top)) 20px 24px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header a{color:#fff;opacity:.85;text-decoration:none;font-size:15px;display:inline-flex;min-height:36px;align-items:center}
+header h1{margin:2px 0 0;font-size:clamp(32px,5vw,46px);line-height:1.05}
+header p{margin:6px 0 0;opacity:.85;max-width:60ch}
+#addB{background:var(--acc);color:#1a1400;font-size:17px}
+.lib{max-width:1240px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.cov{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;position:relative;width:100%}
+.cov::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:rgba(0,0,0,.18)}
+.cov b{font-size:19px;line-height:1.2;overflow-wrap:anywhere;padding-left:6px}
+.cov small{padding-left:6px;opacity:.85;font-size:13px}
+.binfo{padding:10px 12px 12px;display:grid;gap:6px}
+.binfo .pr{height:6px;border-radius:9px;background:var(--pri2);overflow:hidden}.binfo .pr i{display:block;height:100%;background:var(--pri)}
+.binfo span{font-size:13px;color:var(--mut)}
+.bact{display:flex;gap:4px;padding:0 8px 8px}
+.bact button{font-size:13px;color:var(--mut);padding:6px 8px;border-radius:8px;min-height:36px}
+.bact button:hover{background:var(--pri2);color:var(--pri)}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:640px}
+.empty h2{margin:0 0 8px;font-size:28px;line-height:1.15}
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.feat li{background:var(--pri2);color:var(--pri);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+footer{text-align:center;padding:30px 16px 40px;color:var(--mut);font-size:15px}
+</style>
+<div id="libv">
+<header><div class="in"><div><a href="./" id="home">← Bosh menyu</a><h1>📚 Kitoblarim</h1><p>Kitobingizni yuklang va o‘qing: so‘z qidiring, xatcho‘p qo‘ying, matnni belgilab izoh yozing.</p></div><button class="btn" id="addB">+ Yangi kitob</button></div></header>
+<main class="lib"><div id="grid"></div></main>
+<footer>Socius Studentium · Creator: <b style="color:var(--ink)">Karimboyev Mirzabek</b></footer>
+</div>
+
+<style>
+#rd{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+#rd.on{display:flex}
+.rt{background:var(--card);border-bottom:1px solid var(--line);padding:calc(6px + var(--top)) 8px 6px;display:flex;align-items:center;gap:4px}
+.rt strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;padding:0 6px}
+.ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none}
+.ib:hover,.ib.on{background:var(--pri2)}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.bm.on svg{fill:var(--acc);stroke:#b88a00}
+#sb{display:none;padding:8px;gap:6px;align-items:center;background:var(--card);border-bottom:1px solid var(--line)}
+#sb.on{display:flex}
+#sb input{flex:1}
+#sb span{font-size:14px;color:var(--mut);white-space:nowrap;min-width:60px;text-align:center}
+.rmain{flex:1;display:flex;min-height:0;position:relative}
+#view{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+#bot{background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.tg #bot{padding-bottom:calc(6px + var(--tg-safe-area-inset-bottom,0px))}
+#bot input[type=range]{flex:1;accent-color:var(--pri);height:32px}
+#pg{min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+/* PDF */
+.pages{padding:14px 0 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.page{position:relative;background:#fff;box-shadow:0 1px 8px rgba(10,20,60,.18);flex:none}
+.page canvas{display:block;width:100%;height:100%}
+.page .ph{position:absolute;inset:0;display:grid;place-items:center;color:#9aa;font-size:14px}
+.night .page canvas{filter:invert(.92) hue-rotate(180deg)}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;opacity:1;forced-color-adjust:none;transform-origin:0 0;z-index:2}
+.textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer ::selection{background:rgba(35,64,255,.3)}
+.textLayer span.hit{background:rgba(255,200,61,.55);border-radius:2px}
+.textLayer span.hit.cur{background:rgba(255,120,0,.7)}
+.hl{position:absolute;z-index:1;mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
+.night .hl{mix-blend-mode:screen;opacity:.55}
+.nt{position:absolute;z-index:3;width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--acc);color:#1a1400;font-size:14px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pbm{position:absolute;right:10px;top:-4px;z-index:3;width:22px;height:34px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+/* DOCX / matn */
+#doc{max-width:760px;margin:auto;padding:24px 22px 80px;font-family:Literata,Georgia,serif;font-size:var(--fs,18px);line-height:1.7;background:var(--paper);min-height:100%}
+#doc img{max-width:100%;height:auto}
+#doc table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+#doc td,#doc th{border:1px solid var(--line);padding:4px 8px}
+#doc h1,#doc h2,#doc h3{font-family:Onest,sans-serif;line-height:1.25}
+#doc p{margin:0 0 .8em}
+#doc mark{color:inherit;border-radius:2px;padding:0}
+#doc mark.s{background:rgba(255,200,61,.55)}#doc mark.s.cur{background:rgba(255,120,0,.7)}
+#doc mark.n{cursor:pointer}
+#doc .dbm{position:relative}
+#doc .dbm::before{content:"";position:absolute;left:-18px;top:.2em;width:12px;height:20px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+#doc .nmark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#1a1400;font:12px/1 Onest;vertical-align:super;cursor:pointer;margin-left:2px}
+/* yon panel */
+#side{width:min(380px,92vw);background:var(--card);border-left:1px solid var(--line);display:none;flex-direction:column;position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:-6px 0 24px rgba(0,0,0,.12)}
+#side.on{display:flex}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:46px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;font-size:15px}
+.tabs button.on{color:var(--pri);border-color:var(--pri)}
+#slist{flex:1;overflow:auto;padding:8px}
+.it{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border-bottom:1px solid var(--line)}
+.it:hover{background:var(--pri2)}
+.it small{display:block;color:var(--mut);font-size:13px}
+.it q{display:block;quotes:none;border-left:4px solid var(--c,var(--acc));padding-left:8px;margin:4px 0;font-size:14px}
+.it .nn{font-size:15px;white-space:pre-wrap}
+.it.l2{padding-left:26px}.it.l3{padding-left:40px}
+.sempty{color:var(--mut);padding:16px;font-size:15px}
+/* belgilash menyusi */
+#selm{position:fixed;z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px;display:none;gap:4px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#selm.on{display:flex}
+#selm button{min-height:40px;padding:0 10px;border-radius:8px;font-weight:600;font-size:14px;color:inherit}
+#selm .c{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.6)}
+/* dialoglar */
+.ov{position:fixed;inset:0;background:rgba(8,10,30,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 12px;font-size:22px;line-height:1.2}
+.dlg .row{display:grid;gap:6px;margin-bottom:12px}.dlg .row>span{font-size:14px;color:var(--mut)}
+.dlg .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.has{border-color:var(--pri);color:var(--ink)}
+.cols{display:flex;gap:10px;margin:4px 0}
+.cols button{width:36px;height:36px;border-radius:50%;border:3px solid transparent}
+.cols button.on{border-color:var(--ink)}
+.set{display:grid;gap:14px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.stp{display:flex;align-items:center;gap:8px}.stp b{min-width:56px;text-align:center}
+.pgw{height:10px;background:var(--pri2);border-radius:99px;overflow:hidden;margin:12px 0}.pgw i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:50;max-width:92vw;font-size:15px}
+#toast.on{display:flex}#toast button{color:var(--acc);font-weight:700;min-height:36px}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);background:var(--bg);z-index:4}
+</style>
+<div id="rd" role="dialog" aria-label="Kitob o‘quvchi">
+ <div class="rt">
+  <button class="ib" id="rBack" aria-label="Kutubxonaga qaytish"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <strong id="rTitle"></strong>
+  <button class="ib" id="rSearch" aria-label="Qidirish"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+  <button class="ib bm" id="rBm" aria-label="Xatcho‘p"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <button class="ib" id="rSide" aria-label="Mundarija, xatcho‘plar va izohlar"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <button class="ib" id="rSet" aria-label="Sozlamalar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+  <button class="ib" id="rFs" aria-label="To‘liq ekran" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+ <div id="sb"><input type="search" id="sq" placeholder="Kitobdan so‘z qidirish…" enterkeyhint="search"><span id="sc"></span><button class="ib" id="sPrev" aria-label="Oldingi topilma">↑</button><button class="ib" id="sNext" aria-label="Keyingi topilma">↓</button><button class="ib" id="sList" aria-label="Topilmalar ro‘yxati">☰</button><button class="ib" id="sX" aria-label="Qidiruvni yopish">×</button></div>
+ <div class="rmain">
+  <div id="view"></div>
+  <aside id="side"><div class="tabs"><button data-t="toc" class="on">Mundarija</button><button data-t="bm">Xatcho‘plar</button><button data-t="nt">Izohlar</button><button data-t="sr" hidden>Topilmalar</button></div><div id="slist"></div></aside>
+ </div>
+ <div id="bot"><span id="pg">—</span><input type="range" id="pr" min="1" max="1" value="1" aria-label="Sahifaga o‘tish"></div>
+</div>
+<div id="selm"></div>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div id="toast"><span id="tmsg"></span><button id="tact" hidden></button></div>
+<input type="file" id="fi" accept=".pdf,.docx,.txt" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const COLORS=['#ffd84d','#7ee3a0','#7cc4ff','#ff9db5'];
+const COVERS=['#2340ff','#0f7a5a','#b3361f','#6a2fb8','#c2780a','#0b6e8f','#8a1f4f','#3a4a5c'];
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+
+/* ---------- IndexedDB ---------- */
+let idb=null;
+function openDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('socius-kitoblar',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('files');d.createObjectStore('marks',{keyPath:'id'}).createIndex('book','book');d.createObjectStore('text')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(st,mode);const out=fn(t);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const get=(st,k)=>new Promise((res,rej)=>{const r=idb.transaction(st).objectStore(st).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const all=(st)=>new Promise((res,rej)=>{const r=idb.transaction(st).objectStore(st).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const put=(st,v,k)=>tx(st,'readwrite',t=>{k===undefined?t.objectStore(st).put(v):t.objectStore(st).put(v,k)});
+const del=(st,k)=>tx(st,'readwrite',t=>{t.objectStore(st).delete(k)});
+const marksOf=id=>new Promise((res,rej)=>{const r=idb.transaction('marks').objectStore('marks').index('book').getAll(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+
+/* ---------- yordamchi ---------- */
+let tt;
+function toast(msg,act,fn){$('#tmsg').textContent=msg;const b=$('#tact');if(act){b.hidden=false;b.textContent=act;b.onclick=()=>{fn();hideToast()}}else b.hidden=true;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,act?7000:3000)}
+const hideToast=()=>$('#toast').classList.remove('on');
+let onClose=null;
+function dialog(html,bind){$('#dlg').innerHTML=html;$('#ov').classList.add('on');onClose=null;bind&&bind($('#dlg'));const f=$('#dlg').querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),30)}
+function closeDlg(){$('#ov').classList.remove('on');const f=onClose;onClose=null;f&&f()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+function ask(msg,ok='Ha',danger){return new Promise(r=>{dialog(`<h3>${esc(msg)}</h3><div class="ft"><button class="btn" data-a="0">Bekor qilish</button><button class="btn ${danger?'d':'p'}" data-a="1" autofocus>${esc(ok)}</button></div>`,d=>{onClose=()=>r(false);d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{onClose=null;closeDlg();r(b.dataset.a==='1')})})})}
+const loaded={};
+const loadJs=src=>loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error('load'))};document.head.appendChild(s)}));
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const typeOf=n=>{n=n.toLowerCase();return n.endsWith('.pdf')?'pdf':n.endsWith('.docx')?'docx':n.endsWith('.txt')?'txt':null};
+
+/* ---------- kutubxona ---------- */
+let books=[];
+async function loadBooks(){books=(await all('books')).sort((a,b)=>b.t-a.t)}
+function renderLib(){
+  const g=$('#grid');
+  if(!books.length){
+    g.innerHTML=`<div class="empty"><h2>Kutubxonangiz bo‘sh</h2><p>“Yangi kitob” tugmasini bosing, kitobga nom bering va PDF, DOCX yoki TXT faylini yuklang. Kitob shu qurilmada saqlanadi va internetsiz ham ochiladi.</p><ul class="feat"><li>🔍 So‘z qidirish</li><li>🔖 Xatcho‘plar</li><li>🖍 Matnni belgilash</li><li>💬 Izohlar</li><li>📑 Mundarija</li><li>🌙 Tungi rejim</li></ul><div style="margin-top:18px"><button class="btn p" data-a="new">+ Yangi kitob</button></div></div>`;return;
+  }
+  g.innerHTML=`<div class="grid">${books.map(b=>{const p=Math.round((b.prog||0)*100);return`<div class="book" data-id="${esc(b.id)}">
+   <button class="cov" data-a="open" style="background:${esc(b.color)}" aria-label="${esc(b.name)} kitobini ochish"><b>${esc(b.name)}</b><small>${b.type?esc(b.type.toUpperCase())+' · '+fmtSize(b.size||0):'Fayl yuklanmagan'}</small></button>
+   <div class="binfo"><div class="pr"><i style="width:${p}%"></i></div><span>${b.type?p+'% o‘qildi':'Fayl yuklang'}${b.nn?` · ${b.nn} ta izoh`:''}${b.nb?` · ${b.nb} ta xatcho‘p`:''}</span></div>
+   <div class="bact"><button data-a="ren">Nomi</button><button data-a="file">Fayl</button><button data-a="del">O‘chirish</button></div></div>`}).join('')}</div>`;
+}
+$('#addB').onclick=()=>bookDlg();
+$('#grid').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='new')return bookDlg();
+  const card=b.closest('.book'),bk=books.find(x=>x.id===card.dataset.id);if(!bk)return;
+  if(a==='open'){if(bk.type)openBook(bk);else bookDlg(bk)}
+  if(a==='ren')renameDlg(bk);
+  if(a==='file')bookDlg(bk);
+  if(a==='del'&&await ask(`“${bk.name}” kitobi, uning xatcho‘plari va izohlari o‘chirilsinmi?`,'O‘chirish',1)){
+    const ms=await marksOf(bk.id);
+    await tx(['books','files','marks','text'],'readwrite',t=>{t.objectStore('books').delete(bk.id);t.objectStore('files').delete(bk.id);t.objectStore('text').delete(bk.id);ms.forEach(m=>t.objectStore('marks').delete(m.id))});
+    await loadBooks();renderLib();toast('Kitob o‘chirildi');
+  }
+});
+function renameDlg(bk){
+  dialog(`<h3>Kitob nomi</h3><label class="row"><input type="text" id="bn" value="${esc(bk.name)}" maxlength="120" autofocus></label><div class="ft"><button class="btn" id="c">Bekor qilish</button><button class="btn p" id="s">Saqlash</button></div>`,d=>{
+    d.querySelector('#c').onclick=closeDlg;
+    const go=async()=>{const v=d.querySelector('#bn').value.trim();if(!v)return;bk.name=v;await put('books',bk);closeDlg();renderLib();if(cur&&cur.id===bk.id)$('#rTitle').textContent=v};
+    d.querySelector('#s').onclick=go;d.querySelector('#bn').onkeydown=e=>{if(e.key==='Enter')go()};
+  });
+}
+function bookDlg(bk){
+  let file=null,color=bk?bk.color:COVERS[books.length%COVERS.length];
+  dialog(`<h3>${bk?'Kitob faylini yuklash':'Yangi kitob'}</h3>
+   <label class="row"><span>Kitob nomi</span><input type="text" id="bn" value="${esc(bk?bk.name:'')}" placeholder="Masalan: Anatomiya" maxlength="120" ${bk?'':'autofocus'}></label>
+   <div class="row"><span>Kitob fayli (PDF, DOCX yoki TXT)</span><div class="drop" id="dz" tabindex="0" role="button">📄 Faylni tanlash uchun bosing${innerWidth>700?' yoki shu yerga tashlang':''}</div></div>
+   <div class="row"><span>Muqova rangi</span><div class="cols">${COVERS.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===color?'on':''}" aria-label="Rang"></button>`).join('')}</div></div>
+   <div class="ft"><button class="btn" id="c">Bekor qilish</button><button class="btn p" id="s">${bk?'Saqlash':'Kitob yaratish'}</button></div>`,d=>{
+    const dz=d.querySelector('#dz');
+    const setF=f=>{if(!f)return;const ty=typeOf(f.name);if(!ty){toast(f.name.toLowerCase().endsWith('.doc')?'Eski .doc formatni Word’da .docx qilib saqlang':'Faqat PDF, DOCX yoki TXT fayl');return}file=f;dz.classList.add('has');dz.textContent='✓ '+f.name+' · '+fmtSize(f.size);const n=d.querySelector('#bn');if(!n.value.trim())n.value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')};
+    dz.onclick=()=>{$('#fi').onchange=e=>{setF(e.target.files[0]);e.target.value=''};$('#fi').click()};
+    dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dz.click()}};
+    dz.ondragover=e=>{e.preventDefault()};dz.ondrop=e=>{e.preventDefault();setF(e.dataTransfer.files[0])};
+    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;d.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+    d.querySelector('#c').onclick=closeDlg;
+    d.querySelector('#s').onclick=async()=>{
+      const name=d.querySelector('#bn').value.trim();
+      if(!name){toast('Kitobga nom bering');return}
+      const b=bk||{id:uid(),c:Date.now(),prog:0,pos:0,nn:0,nb:0};
+      b.name=name;b.color=color;b.t=Date.now();
+      try{
+        if(file){
+          d.querySelector('#s').textContent='Saqlanmoqda…';
+          const buf=await file.arrayBuffer();
+          b.type=typeOf(file.name);b.size=file.size;b.fname=file.name;b.prog=0;b.pos=0;b.pages=0;
+          await tx(['books','files','text'],'readwrite',t=>{t.objectStore('books').put(b);t.objectStore('files').put(buf,b.id);t.objectStore('text').delete(b.id)});
+          try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+        }else await put('books',b);
+        closeDlg();await loadBooks();renderLib();
+        if(file)openBook(b);else if(!bk)toast('Kitob yaratildi — endi fayl yuklang');
+      }catch(err){toast('Saqlab bo‘lmadi: qurilmada joy yetarli emas bo‘lishi mumkin')}
+    };
+  });
+}
+
+/* ---------- o'quvchi: umumiy ---------- */
+let cur=null,marks=[],R=null; // R: joriy ko'rinish (pdf yoki doc)
+const view=$('#view');
+let prefs={fs:18,zoom:1,night:false};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('socius-kitob-prefs')||'{}'))}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('socius-kitob-prefs',JSON.stringify(prefs))}catch(e){}};
+async function openBook(b){
+  cur=b;marks=await marksOf(b.id);
+  $('#rTitle').textContent=b.name;$('#rd').classList.add('on');document.body.style.overflow='hidden';
+  $('#side').classList.remove('on');closeSearch();
+  view.innerHTML='<div class="ld">Kitob ochilmoqda…</div>';
+  view.classList.toggle('night',!!prefs.night);
+  tgBack();
+  try{
+    const buf=await get('files',b.id);
+    if(!buf)throw new Error('fayl yo‘q');
+    R=b.type==='pdf'?await PdfView(buf):await DocView(buf,b.type);
+    R.go(b.pos||0,true);
+    updBm();
+  }catch(err){
+    view.innerHTML=`<div class="ld"><div style="text-align:center;padding:20px"><b>Kitobni ochib bo‘lmadi</b><br>Fayl buzilgan yoki o‘qib bo‘lmaydigan formatda. Boshqa fayl yuklab ko‘ring.</div></div>`;R=null;
+  }
+}
+async function closeBook(){
+  if(R&&R.destroy)R.destroy();R=null;cur=null;
+  $('#rd').classList.remove('on');document.body.style.overflow='';hideSel();
+  await loadBooks();renderLib();tgBack();
+}
+$('#rBack').onclick=closeBook;
+let saveT;
+function savePos(pos,prog){if(!cur)return;cur.pos=pos;cur.prog=prog;cur.t=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>put('books',cur).catch(()=>{}),600)}
+function setPg(label,val,max){$('#pg').textContent=label;const r=$('#pr');r.max=max;if(document.activeElement!==r)r.value=val}
+$('#pr').addEventListener('input',e=>{R&&R.slide(+e.target.value)});
+
+/* ---------- xatcho'p va izohlar ---------- */
+const bmHere=()=>R&&marks.find(m=>m.kind==='bm'&&R.same(m.pos));
+function updBm(){$('#rBm').classList.toggle('on',!!bmHere())}
+async function saveMark(m){m.book=cur.id;await put('marks',m);if(!marks.includes(m))marks.push(m);await counts()}
+async function dropMark(m){await del('marks',m.id);marks=marks.filter(x=>x!==m);await counts()}
+async function counts(){cur.nn=marks.filter(m=>m.kind==='hl'&&m.note).length+marks.filter(m=>m.kind==='hl'&&!m.note).length;cur.nb=marks.filter(m=>m.kind==='bm').length;await put('books',cur)}
+$('#rBm').onclick=async()=>{
+  if(!R)return;const ex=bmHere();
+  if(ex){await dropMark(ex);toast('Xatcho‘p olib tashlandi','Qaytarish',async()=>{await saveMark(ex);R.paintMarks();updBm()})}
+  else{await saveMark({id:uid(),kind:'bm',pos:R.pos(),label:R.label(),snip:R.snip(),t:Date.now()});toast('🔖 Xatcho‘p qo‘yildi')}
+  R.paintMarks();updBm();if($('#side').classList.contains('on'))renderSide();
+};
+
+/* ---------- yon panel ---------- */
+let tab='toc';
+$('#rSide').onclick=()=>{const s=$('#side');s.classList.toggle('on');$('#rSide').classList.toggle('on',s.classList.contains('on'));if(s.classList.contains('on'))renderSide()};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderSide()});
+async function renderSide(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const L=$('#slist');
+  if(tab==='toc'){
+    const toc=R?await R.toc():[];
+    L.innerHTML=toc.length?toc.map(t=>`<button class="it l${t.lv||1}" data-pos="${t.pos}">${esc(t.title)}${t.lab?`<small>${esc(t.lab)}</small>`:''}</button>`).join(''):'<div class="sempty">Bu kitobda mundarija topilmadi. Qidiruv yoki xatcho‘plardan foydalaning.</div>';
+  }
+  if(tab==='bm'){
+    const bm=marks.filter(m=>m.kind==='bm').sort((a,b)=>a.pos-b.pos);
+    L.innerHTML=bm.length?bm.map(m=>`<button class="it" data-pos="${m.pos}" data-id="${esc(m.id)}">🔖 ${esc(m.label)}<small>${esc(m.snip||'')}</small></button>`).join(''):'<div class="sempty">Xatcho‘p yo‘q. O‘qiyotgan joyingizda yuqoridagi 🔖 tugmasini bosing.</div>';
+  }
+  if(tab==='nt'){
+    const nt=marks.filter(m=>m.kind==='hl').sort((a,b)=>a.pos-b.pos||(a.s||0)-(b.s||0));
+    L.innerHTML=nt.length?nt.map(m=>`<button class="it" data-pos="${m.pos}" data-id="${esc(m.id)}" style="--c:${esc(m.color)}"><small>${esc(m.label||'')}</small><q>${esc(m.text.length>220?m.text.slice(0,220)+'…':m.text)}</q>${m.note?`<div class="nn">💬 ${esc(m.note)}</div>`:''}</button>`).join(''):'<div class="sempty">Izoh yo‘q. Matnning bir qismini belgilang — paydo bo‘lgan menyudan rang tanlang yoki “Izoh” ni bosing.</div>';
+  }
+  if(tab==='sr'){
+    L.innerHTML=hits.length?`<div class="sempty">${hits.length>=MAXH?MAXH+'+':hits.length} ta topildi</div>`+hits.slice(0,400).map((h,i)=>`<button class="it" data-hit="${i}"><small>${esc(h.label)}</small>${h.html}</button>`).join(''):'<div class="sempty">Hech narsa topilmadi.</div>';
+  }
+}
+$('#slist').addEventListener('click',e=>{
+  const b=e.target.closest('.it');if(!b||!R)return;
+  if(b.dataset.hit!==undefined){showHit(+b.dataset.hit);}
+  else if(b.dataset.id){const m=marks.find(x=>x.id===b.dataset.id);if(m)R.goMark(m)}
+  else R.go(+b.dataset.pos);
+  if(innerWidth<900){$('#side').classList.remove('on');$('#rSide').classList.remove('on')}
+});
+
+/* ---------- qidirish ---------- */
+let hits=[],hi=-1,sT=null;const MAXH=1000;
+$('#rSearch').onclick=()=>{const s=$('#sb');if(s.classList.contains('on'))closeSearch();else{s.classList.add('on');$('#rSearch').classList.add('on');$('#sq').focus()}};
+$('#sX').onclick=closeSearch;
+function closeSearch(){$('#sb').classList.remove('on');$('#rSearch').classList.remove('on');$('#sq').value='';hits=[];hi=-1;$('#sc').textContent='';R&&R.clearHits();document.querySelector('[data-t=sr]').hidden=true;if(tab==='sr'){tab='toc';if($('#side').classList.contains('on'))renderSide()}}
+$('#sq').addEventListener('input',()=>{clearTimeout(sT);sT=setTimeout(doSearch,350)});
+$('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(sT);if(hits.length&&hits.q===$('#sq').value.trim())step(e.shiftKey?-1:1);else doSearch()}});
+$('#sPrev').onclick=()=>step(-1);$('#sNext').onclick=()=>step(1);
+$('#sList').onclick=()=>{if(!hits.length)return;tab='sr';document.querySelector('[data-t=sr]').hidden=false;$('#side').classList.add('on');$('#rSide').classList.add('on');renderSide()};
+function snipHtml(text,i,len){const a=Math.max(0,i-50),b=Math.min(text.length,i+len+60);return(a?'…':'')+esc(text.slice(a,i))+'<mark style="background:var(--acc);color:#1a1400">'+esc(text.slice(i,i+len))+'</mark>'+esc(text.slice(i+len,b))+(b<text.length?'…':'')}
+async function doSearch(){
+  const q=$('#sq').value.trim();R&&R.clearHits();hits=[];hi=-1;
+  if(q.length<2||!R){$('#sc').textContent=q?'2+ harf':'';return}
+  $('#sc').textContent='…';
+  hits=await R.search(q,(d,n)=>{$('#sc').textContent=Math.round(d/n*100)+'%'});hits.q=q;
+  if($('#sq').value.trim()!==q)return;
+  $('#sc').textContent=hits.length?`0 / ${hits.length>=MAXH?MAXH+'+':hits.length}`:'Topilmadi';
+  document.querySelector('[data-t=sr]').hidden=!hits.length;
+  if(hits.length){const p=R.pos();let k=hits.findIndex(h=>h.pos>=p);showHit(k<0?0:k)}
+  if(tab==='sr'&&$('#side').classList.contains('on'))renderSide();
+}
+function step(d){if(!hits.length)return;showHit((hi+d+hits.length)%hits.length)}
+function showHit(i){hi=i;$('#sc').textContent=`${i+1} / ${hits.length>=MAXH?MAXH+'+':hits.length}`;R.showHit(hits[i],hits.q)}
+
+/* ---------- belgilash menyusi ---------- */
+const selm=$('#selm');let selInfo=null;
+function hideSel(){selm.classList.remove('on');selInfo=null}
+function showSelMenu(rect,info){
+  selInfo=info;
+  selm.innerHTML=COLORS.map(c=>`<button class="c" data-c="${c}" style="background:${c}" aria-label="Belgilash"></button>`).join('')+'<button data-x="note">💬 Izoh</button><button data-x="copy">Nusxa</button>';
+  selm.classList.add('on');
+  const w=selm.offsetWidth,h=selm.offsetHeight;
+  let x=Math.min(innerWidth-w-8,Math.max(8,rect.left+rect.width/2-w/2)),y=rect.top-h-10;
+  if(y<70)y=rect.bottom+10;
+  selm.style.left=x+'px';selm.style.top=y+'px';
+}
+selm.addEventListener('mousedown',e=>e.preventDefault());
+selm.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!selInfo||!R)return;const info=selInfo;
+  if(b.dataset.x==='copy'){try{await navigator.clipboard.writeText(info.text);toast('Nusxa olindi')}catch(err){toast('Nusxa olib bo‘lmadi')}hideSel();return}
+  const m={id:uid(),kind:'hl',color:b.dataset.c||COLORS[0],note:'',t:Date.now(),...info};
+  window.getSelection().removeAllRanges();hideSel();
+  if(b.dataset.x==='note')noteDlg(m,true);
+  else{await saveMark(m);R.paintMarks();toast('Belgilandi','Izoh yozish',()=>noteDlg(m))}
+});
+let selT;
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(checkSel,250)});
+function checkSel(){
+  if(!R||!$('#rd').classList.contains('on'))return;
+  const s=window.getSelection();
+  if(!s.rangeCount||s.isCollapsed){if(!selm.matches(':hover'))hideSel();return}
+  const r=s.getRangeAt(0);if(!view.contains(r.commonAncestorContainer))return;
+  const info=R.selInfo(r);if(!info||!info.text.trim()){hideSel();return}
+  showSelMenu(r.getBoundingClientRect(),info);
+}
+function noteDlg(m,isNew){
+  dialog(`<h3>Izoh</h3><blockquote style="margin:0 0 12px;border-left:4px solid ${esc(m.color)};padding:4px 10px;color:var(--mut);max-height:120px;overflow:auto">${esc(m.text)}</blockquote>
+   <label class="row"><span>Izohingiz</span><textarea id="nt" rows="4" autofocus placeholder="Fikringiz, tarjima yoki eslatma…">${esc(m.note||'')}</textarea></label>
+   <div class="row"><span>Rang</span><div class="cols">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===m.color?'on':''}" aria-label="Rang"></button>`).join('')}</div></div>
+   <div class="ft">${isNew?'':'<button class="btn d" id="dl">O‘chirish</button>'}<button class="btn" id="c">Bekor qilish</button><button class="btn p" id="s">Saqlash</button></div>`,d=>{
+    let col=m.color;
+    d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;d.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+    d.querySelector('#c').onclick=closeDlg;
+    d.querySelector('#s').onclick=async()=>{m.note=d.querySelector('#nt').value.trim();m.color=col;await saveMark(m);closeDlg();R.paintMarks();if($('#side').classList.contains('on'))renderSide();toast(m.note?'💬 Izoh saqlandi':'Belgilandi')};
+    const dl=d.querySelector('#dl');if(dl)dl.onclick=async()=>{await dropMark(m);closeDlg();R.paintMarks();if($('#side').classList.contains('on'))renderSide();toast('O‘chirildi','Qaytarish',async()=>{await saveMark(m);R.paintMarks()})};
+  });
+}
+
+/* ---------- sozlamalar ---------- */
+$('#rSet').onclick=()=>{
+  const pdf=cur&&cur.type==='pdf';
+  dialog(`<h3>Sozlamalar</h3><div class="set">
+   <label>${pdf?'Kattalashtirish':'Harf o‘lchami'}<span class="stp"><button class="btn" id="m">−</button><b id="v"></b><button class="btn" id="p">+</button></span></label>
+   <label>Tungi rejim<input type="checkbox" id="nt" ${prefs.night?'checked':''} style="width:24px;height:24px"></label>
+   <label>Sahifaga o‘tish<span class="stp"><input type="text" id="gp" inputmode="numeric" placeholder="${pdf?'sahifa':'%'}" style="width:90px"><button class="btn p" id="go">O‘tish</button></span></label>
+   </div><div class="ft"><button class="btn p" id="c">Tayyor</button></div>`,d=>{
+    const v=d.querySelector('#v');
+    const show=()=>v.textContent=pdf?Math.round(prefs.zoom*100)+'%':prefs.fs+'px';show();
+    const ch=k=>{if(pdf){prefs.zoom=Math.min(3,Math.max(.6,Math.round((prefs.zoom+k*.15)*100)/100))}else prefs.fs=Math.min(30,Math.max(13,prefs.fs+k));savePrefs();show();R&&R.restyle()};
+    d.querySelector('#m').onclick=()=>ch(-1);d.querySelector('#p').onclick=()=>ch(1);
+    d.querySelector('#nt').onchange=e=>{prefs.night=e.target.checked;savePrefs();view.classList.toggle('night',prefs.night);document.documentElement.dataset.theme=prefs.night?'dark':(tg?(tg.colorScheme==='dark'?'dark':'light'):'')};
+    const go=()=>{const n=parseInt(d.querySelector('#gp').value,10);if(!n||!R)return;R.slide(pdf?n:Math.round(n/100*R.max()));closeDlg()};
+    d.querySelector('#go').onclick=go;d.querySelector('#gp').onkeydown=e=>{if(e.key==='Enter')go()};
+    d.querySelector('#c').onclick=closeDlg;
+  });
+};
+if(prefs.night)document.documentElement.dataset.theme='dark';
+
+/* ---------- PDF ko'rinishi ---------- */
+async function pdfLib(){
+  await loadJs(CDN+'pdf.js/3.11.174/pdf.min.js');
+  const lib=window.pdfjsLib,W=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+  if(!lib.GlobalWorkerOptions.workerSrc){
+    try{const r=await fetch(W);if(!r.ok)throw 0;lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))}
+    catch(e){await loadJs(W);lib.GlobalWorkerOptions.workerSrc=W}
+  }
+  return lib;
+}
+async function PdfView(buf){
+  const lib=await pdfLib();
+  const pdf=await lib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;
+  const N=pdf.numPages;
+  const p1=await pdf.getPage(1),vp1=p1.getViewport({scale:1});
+  let ratio=vp1.height/vp1.width;
+  view.innerHTML='<div class="pages" id="pages"></div>';
+  const wrap=$('#pages');
+  const els=[],rendered=new Map();let curP=1,dead=false;
+  const width=()=>Math.min(view.clientWidth-16,900)*prefs.zoom;
+  for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='page';d.dataset.p=i;d.innerHTML=`<div class="ph">${i}</div>`;wrap.appendChild(d);els.push(d)}
+  const sizes=()=>{const w=width();els.forEach(d=>{d.style.width=w+'px';d.style.height=(w*(d._r||ratio))+'px'})};
+  sizes();
+  async function render(i){
+    if(dead||rendered.has(i))return;const d=els[i-1];rendered.set(i,'busy');
+    try{
+      const page=await pdf.getPage(i);const base=page.getViewport({scale:1});d._r=base.height/base.width;
+      const w=width();d.style.height=(w*d._r)+'px';
+      const scale=w/base.width,dpr=Math.min(window.devicePixelRatio||1,2);
+      const vp=page.getViewport({scale});
+      const c=document.createElement('canvas');c.width=Math.floor(vp.width*dpr);c.height=Math.floor(vp.height*dpr);
+      await page.render({canvasContext:c.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+      if(dead||rendered.get(i)!=='busy')return;
+      const tl=document.createElement('div');tl.className='textLayer';tl.style.setProperty('--scale-factor',scale);
+      d.innerHTML='';d.appendChild(c);d.appendChild(tl);
+      const tc=await page.getTextContent();
+      await lib.renderTextLayer({textContentSource:tc,container:tl,viewport:vp,textDivs:[]}).promise;
+      rendered.set(i,'ok');paintPage(i);markHits(i);
+      if(rendered.size>14){const far=[...rendered.keys()].sort((a,b)=>Math.abs(b-curP)-Math.abs(a-curP));for(const k of far.slice(0,rendered.size-12)){if(Math.abs(k-curP)>3){rendered.delete(k);els[k-1].innerHTML=`<div class="ph">${k}</div>`}}}
+    }catch(e){rendered.delete(i)}
+  }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=+e.target.dataset.p;render(i);if(i<N)render(i+1)}}),{root:view,rootMargin:'600px 0px'});
+  els.forEach(d=>io.observe(d));
+  function topPage(){const y=view.scrollTop+view.clientHeight*.3;let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi+1)>>1;if(els[m].offsetTop<=y)lo=m;else hi=m-1}return lo+1}
+  const onScroll=()=>{const p=topPage();const frac=(view.scrollTop+view.clientHeight*.3-els[p-1].offsetTop)/els[p-1].offsetHeight;if(p!==curP){curP=p;updBm()}setPg(`${p} / ${N}`,p,N);savePos(p,N>1?(p-1)/(N-1):1);void frac};
+  view.addEventListener('scroll',onScroll,{passive:true});
+  const scrollTo=(p,off=0)=>{p=Math.max(1,Math.min(N,p));view.scrollTop=els[p-1].offsetTop-8+off;onScroll()};
+  /* belgilar */
+  function paintPage(i){
+    const d=els[i-1];if(rendered.get(i)!=='ok')return;
+    d.querySelectorAll('.hl,.nt,.pbm').forEach(x=>x.remove());
+    for(const m of marks){
+      if(m.kind==='bm'&&m.pos===i){const b=document.createElement('div');b.className='pbm';d.appendChild(b)}
+      if(m.kind==='hl'&&m.pos===i){
+        for(const r of m.rects){const h=document.createElement('div');h.className='hl';Object.assign(h.style,{left:r[0]*100+'%',top:r[1]*100+'%',width:r[2]*100+'%',height:r[3]*100+'%',background:m.color});d.appendChild(h)}
+        const r0=m.rects[0];const n=document.createElement('button');n.className='nt';n.textContent=m.note?'💬':'✎';n.title=m.note||'Izoh yozish';
+        const last=m.rects[m.rects.length-1];
+        Object.assign(n.style,{left:`calc(${Math.min(.97,last[0]+last[2])*100}% - 4px)`,top:`calc(${last[1]*100}% - 22px)`});
+        n.onclick=()=>noteDlg(m);d.appendChild(n);void r0;
+      }
+    }
+  }
+  let hitQ='',curHit=null;
+  function markHits(i){
+    const d=els[i-1];if(!hitQ||rendered.get(i)!=='ok')return;
+    const q=hitQ.toLowerCase();let first=true;
+    d.querySelectorAll('.textLayer span').forEach(s=>{const t=s.textContent.toLowerCase();const on=t.includes(q)||(q.length>4&&t.length>2&&q.includes(t.trim())&&t.trim().length>3);s.classList.toggle('hit',on);
+      if(on&&curHit&&curHit.pos===i&&first){s.classList.add('cur');first=false;}else s.classList.remove('cur')});
+  }
+  let texts=null;
+  async function getTexts(prog){
+    if(texts)return texts;
+    const cached=await get('text',cur.id).catch(()=>null);
+    if(cached&&cached.length===N)return texts=cached;
+    const out=[];
+    for(let i=1;i<=N;i++){const tc=await (await pdf.getPage(i)).getTextContent();out.push(tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(''));if(i%5===0)prog&&prog(i,N)}
+    texts=out;put('text',out,cur.id).catch(()=>{});return out;
+  }
+  return{
+    max:()=>N,pos:()=>curP,same:p=>p===curP,label:()=>`${curP}-sahifa`,
+    snip:()=>texts&&texts[curP-1]?texts[curP-1].replace(/\s+/g,' ').trim().slice(0,80):'',
+    go(p,first){if(first){setTimeout(()=>scrollTo(p||1),30)}else scrollTo(p||1)},
+    slide(p){scrollTo(p)},
+    goMark(m){scrollTo(m.pos,m.rects?Math.max(0,m.rects[0][1]*els[m.pos-1].offsetHeight-80):0)},
+    restyle(){const p=curP;rendered.clear();els.forEach((d,k)=>d.innerHTML=`<div class="ph">${k+1}</div>`);sizes();scrollTo(p);io.disconnect();els.forEach(d=>io.observe(d))},
+    paintMarks(){rendered.forEach((v,i)=>paintPage(i))},
+    async toc(){
+      let ol=null;try{ol=await pdf.getOutline()}catch(e){}
+      if(!ol||!ol.length)return[];
+      const out=[];
+      async function walk(items,lv){for(const it of items){let p=null;try{let dest=it.dest;if(typeof dest==='string')dest=await pdf.getDestination(dest);if(dest)p=(await pdf.getPageIndex(dest[0]))+1}catch(e){}if(p)out.push({title:it.title,pos:p,lv:Math.min(3,lv),lab:p+'-sahifa'});if(it.items&&it.items.length&&lv<3)await walk(it.items,lv+1)}}
+      await walk(ol,1);return out;
+    },
+    async search(q,prog){
+      const T=await getTexts(prog);const ql=q.toLowerCase(),res=[];
+      for(let i=0;i<T.length&&res.length<MAXH;i++){const t=T[i],tl=t.toLowerCase();let k=tl.indexOf(ql);while(k>=0&&res.length<MAXH){res.push({pos:i+1,label:`${i+1}-sahifa`,html:snipHtml(t.replace(/\n/g,' '),k,q.length)});k=tl.indexOf(ql,k+ql.length)}}
+      hitQ=q;rendered.forEach((v,i)=>markHits(i));return res;
+    },
+    showHit(h,q){hitQ=q;curHit=h;scrollTo(h.pos);rendered.forEach((v,i)=>markHits(i));setTimeout(()=>{const c=els[h.pos-1].querySelector('.textLayer span.cur');if(c){const r=c.getBoundingClientRect(),vr=view.getBoundingClientRect();view.scrollTop+=r.top-vr.top-vr.height/3}},400)},
+    clearHits(){hitQ='';curHit=null;view.querySelectorAll('.textLayer span.hit').forEach(s=>s.classList.remove('hit','cur'))},
+    selInfo(r){
+      const sp=r.startContainer.parentElement&&r.startContainer.parentElement.closest('.page');
+      const ep=r.endContainer.parentElement&&r.endContainer.parentElement.closest('.page');
+      if(!sp||sp!==ep)return null;
+      const pr=sp.getBoundingClientRect();
+      const rects=[...r.getClientRects()].filter(x=>x.width>1&&x.height>1).map(x=>[(x.left-pr.left)/pr.width,(x.top-pr.top)/pr.height,x.width/pr.width,x.height/pr.height]);
+      // bir qatordagi bo'laklarni birlashtirish
+      rects.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const merged=[];
+      for(const x of rects){const l=merged[merged.length-1];if(l&&Math.abs(l[1]-x[1])<l[3]*.5){const r2=Math.max(l[0]+l[2],x[0]+x[2]);l[0]=Math.min(l[0],x[0]);l[2]=r2-l[0];l[3]=Math.max(l[3],x[3])}else merged.push([...x])}
+      if(!merged.length)return null;
+      return{pos:+sp.dataset.p,rects:merged.map(a=>a.map(v=>Math.round(v*10000)/10000)),text:r.toString().replace(/\s+/g,' ').trim(),label:`${sp.dataset.p}-sahifa`};
+    },
+    destroy(){dead=true;io.disconnect();view.removeEventListener('scroll',onScroll);try{pdf.destroy()}catch(e){}}
+  };
+}
+
+/* ---------- DOCX / TXT ko'rinishi ---------- */
+async function DocView(buf,type){
+  let html;
+  if(type==='docx'){
+    await loadJs(CDN+'mammoth/1.6.0/mammoth.browser.min.js');
+    const r=await window.mammoth.convertToHtml({arrayBuffer:buf.slice(0)});html=r.value;
+  }else{
+    const text=new TextDecoder('utf-8').decode(buf);
+    html=text.split(/\r?\n\s*\r?\n|\r?\n/).filter(s=>s.trim()).map(p=>'<p>'+esc(p)+'</p>').join('');
+  }
+  view.innerHTML='<article id="doc"></article>';
+  const doc=$('#doc');doc.innerHTML=html||'<p>(Bo‘sh fayl)</p>';
+  doc.querySelectorAll('script,style,iframe,object,embed').forEach(x=>x.remove());
+  doc.querySelectorAll('a[href]').forEach(a=>{if(!/^https:\/\//.test(a.getAttribute('href')))a.removeAttribute('href');else a.target='_blank'});
+  doc.style.setProperty('--fs',prefs.fs+'px');
+  let blocks=[...doc.children];blocks.forEach((b,i)=>b.dataset.i=i);
+  const NB=blocks.length;
+  // matn indeksi
+  let nodes=[],full='';
+  function indexText(){nodes=[];full='';const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){nodes.push({n,s:full.length});full+=n.nodeValue}}
+  indexText();
+  const fullLower=()=>full.toLowerCase();
+  function offsetOf(node,off){
+    if(node.nodeType!==3){const w=document.createTreeWalker(doc,NodeFilter.SHOW_TEXT);let n,last=null;const tgt=node.childNodes[off]||null;
+      while(n=w.nextNode()){if(tgt&&(tgt===n||(tgt.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)||tgt.contains(n))){const it=nodes.find(x=>x.n===n);return it?it.s:0}last=n}
+      const it=nodes.find(x=>x.n===last);return it?it.s+last.nodeValue.length:full.length}
+    const it=nodes.find(x=>x.n===node);return it?it.s+off:-1;
+  }
+  function wrap(s,e,cls,attrs){
+    const out=[];
+    for(const it of nodes){
+      const a=it.s,b=it.s+it.n.nodeValue.length;if(b<=s||a>=e)continue;
+      let n=it.n;const ls=Math.max(0,s-a),le=Math.min(n.nodeValue.length,e-a);
+      if(!n.nodeValue.slice(ls,le).length)continue;
+      if(le<n.nodeValue.length)n.splitText(le);
+      if(ls>0)n=n.splitText(ls);
+      const m=document.createElement('mark');m.className=cls;for(const k in attrs)m.setAttribute(k,attrs[k]);
+      n.parentNode.insertBefore(m,n);m.appendChild(n);out.push(m);
+    }
+    indexText();return out;
+  }
+  function unwrap(sel){doc.querySelectorAll(sel).forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});indexText()}
+  const blockOfOffset=o=>{for(let i=nodes.length-1;i>=0;i--)if(nodes[i].s<=o){const b=nodes[i].n.parentElement.closest('#doc > *');return b?+b.dataset.i:0}return 0};
+  let curB=0;
+  function topBlock(){const y=view.scrollTop+60;let lo=0,hi=NB-1;while(lo<hi){const m=(lo+hi+1)>>1;if(blocks[m].offsetTop<=y)lo=m;else hi=m-1}return lo}
+  const sectionOf=i=>{for(let k=i;k>=0;k--)if(/^H[1-3]$/.test(blocks[k].tagName))return blocks[k].textContent.trim().slice(0,60);return''};
+  const onScroll=()=>{const b=NB?topBlock():0;if(b!==curB){curB=b;updBm()}const max=Math.max(1,view.scrollHeight-view.clientHeight);const pc=Math.round(view.scrollTop/max*100);setPg(pc+'%',pc,100);savePos(b,view.scrollTop/max)};
+  view.addEventListener('scroll',onScroll,{passive:true});
+  const goBlock=(i,off=0)=>{i=Math.max(0,Math.min(NB-1,i));if(!blocks[i])return;view.scrollTop=blocks[i].offsetTop-50+off;onScroll()};
+  function paint(){
+    unwrap('mark.n');doc.querySelectorAll('.nmark').forEach(x=>x.remove());blocks.forEach(b=>b.classList.remove('dbm'));
+    for(const m of marks){if(m.kind==='bm'&&blocks[m.pos])blocks[m.pos].classList.add('dbm')}
+    for(const m of marks.filter(x=>x.kind==='hl').sort((a,b)=>b.s-a.s)){
+      const ms=wrap(m.s,m.e,'n',{'data-id':m.id});ms.forEach(x=>x.style.background=m.color);
+      if(ms.length){const last=ms[ms.length-1];const k=document.createElement('span');k.className='nmark';k.textContent=m.note?'💬':'✎';k.dataset.id=m.id;last.after(k)}
+    }
+    indexText();
+  }
+  doc.addEventListener('click',e=>{const t=e.target.closest('mark.n,.nmark');if(!t)return;if(!window.getSelection().isCollapsed)return;const m=marks.find(x=>x.id===t.dataset.id);if(m)noteDlg(m)});
+  let hitMarks=[];
+  return{
+    max:()=>100,pos:()=>curB,same:p=>p===curB,
+    label:()=>{const s=sectionOf(curB);const max=Math.max(1,view.scrollHeight-view.clientHeight);return(s?s+' · ':'')+Math.round(view.scrollTop/max*100)+'%'},
+    snip:()=>blocks[curB]?blocks[curB].textContent.replace(/\s+/g,' ').trim().slice(0,80):'',
+    go(p,first){if(first){paint();setTimeout(()=>goBlock(p||0),30)}else goBlock(p)},
+    slide(v){const max=view.scrollHeight-view.clientHeight;view.scrollTop=max*v/100;onScroll()},
+    goMark(m){if(m.kind==='hl'){const el=doc.querySelector(`mark.n[data-id="${CSS.escape(m.id)}"]`);if(el){view.scrollTop+=el.getBoundingClientRect().top-view.getBoundingClientRect().top-90;onScroll();return}}goBlock(m.pos)},
+    restyle(){const b=curB;doc.style.setProperty('--fs',prefs.fs+'px');goBlock(b)},
+    paintMarks:paint,
+    async toc(){return blocks.map((b,i)=>/^H[1-3]$/.test(b.tagName)&&b.textContent.trim()?{title:b.textContent.trim().slice(0,120),pos:i,lv:+b.tagName[1]}:null).filter(Boolean)},
+    async search(q){
+      unwrap('mark.s');const ql=q.toLowerCase(),fl=fullLower(),res=[];let k=fl.indexOf(ql);
+      while(k>=0&&res.length<MAXH){const b=blockOfOffset(k);res.push({pos:b,s:k,e:k+q.length,label:sectionOf(b)||'Matn',html:snipHtml(full,k,q.length)});k=fl.indexOf(ql,k+ql.length)}
+      hitMarks=[];for(const h of res.slice(0,300).reverse())hitMarks.push(...wrap(h.s,h.e,'s',{}));
+      res.forEach(h=>{h.el=null});
+      return res;
+    },
+    showHit(h){
+      doc.querySelectorAll('mark.s.cur').forEach(x=>x.classList.remove('cur'));
+      let el=[...doc.querySelectorAll('mark.s')].find(x=>offsetOf(x.firstChild,0)===h.s);
+      if(!el){const ms=wrap(h.s,h.e,'s',{});el=ms[0]}
+      if(el){el.classList.add('cur');view.scrollTop+=el.getBoundingClientRect().top-view.getBoundingClientRect().top-view.clientHeight/3;onScroll()}
+    },
+    clearHits(){unwrap('mark.s')},
+    selInfo(r){
+      if(!doc.contains(r.commonAncestorContainer))return null;
+      const s=offsetOf(r.startContainer,r.startOffset),e=offsetOf(r.endContainer,r.endOffset);
+      if(s<0||e<=s)return null;const b=blockOfOffset(s);
+      return{pos:b,s,e,text:full.slice(s,e).replace(/\s+/g,' ').trim(),label:sectionOf(b)||'Matn'};
+    },
+    destroy(){view.removeEventListener('scroll',onScroll)}
+  };
+}
+
+/* ---------- klaviatura ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#ov').classList.contains('on'))return closeDlg();if(selm.classList.contains('on'))return hideSel();if($('#sb').classList.contains('on'))return closeSearch();if($('#side').classList.contains('on')){$('#side').classList.remove('on');$('#rSide').classList.remove('on');return}if(cur)closeBook();return}
+  if(!cur||e.target.matches('input,textarea'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('#rSearch').click()}
+});
+
+/* ---------- Telegram Mini App va to'liq ekran ---------- */
+let tg=null;
+const inTg=/tgWebApp/.test(location.hash+location.search)||!!window.TelegramWebviewProxy||sessionStorageGet('tg');
+function sessionStorageGet(k){try{return sessionStorage.getItem('socius-'+k)==='1'}catch(e){return false}}
+const fsOn=()=>tg?!!tg.isFullscreen:!!document.fullscreenElement;
+const tgFs=()=>tg&&typeof tg.requestFullscreen==='function'&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0');
+function fsBtn(){$('#rFs').hidden=!(tg?tgFs():!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))}
+$('#rFs').onclick=async()=>{try{if(tg){fsOn()?tg.exitFullscreen():tg.requestFullscreen()}else if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('To‘liq ekran bu yerda ishlamaydi')}};
+function tgBack(){if(!tg||!tg.BackButton)return;try{tg.BackButton.show()}catch(e){}}
+if(inTg)loadJs('https://telegram.org/js/telegram-web-app.js?59').then(()=>{
+  tg=window.Telegram&&window.Telegram.WebApp;if(!tg)return;
+  try{sessionStorage.setItem('socius-tg','1')}catch(e){}
+  document.documentElement.classList.add('tg');tg.ready();tg.expand();
+  try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}
+  const th=()=>{if(!prefs.night)document.documentElement.dataset.theme=tg.colorScheme==='dark'?'dark':'light'};th();tg.onEvent('themeChanged',th);
+  if(tgFs()&&!tg.isFullscreen){try{tg.requestFullscreen()}catch(e){}}
+  tg.BackButton.onClick(()=>{if($('#ov').classList.contains('on'))closeDlg();else if(cur)closeBook();else location.href='./'});
+  tgBack();fsBtn();
+}).catch(()=>{});
+fsBtn();
+
+/* ---------- ishga tushirish ---------- */
+(async()=>{
+  try{idb=await openDB();await loadBooks();renderLib()}
+  catch(e){$('#grid').innerHTML='<div class="empty"><h2>Saqlash imkoni yo‘q</h2><p>Bu brauzer kitoblarni qurilmada saqlashga ruxsat bermayapti (maxfiy/inkognito rejim bo‘lishi mumkin). Oddiy rejimda oching.</p></div>'}
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test mashq — Socius Studentium</title>
+<meta name="claude:search" content="Test mashq is a quiz practice app for students: you create topics, upload question-and-answer files in DOCX or PDF (or paste text), and take the test in a separate full-screen window. In learning mode wrong picks turn red until the right answer is found, then the question and answer appear large with an AI-made memory phrase (mnemonic). AI reads the file, counts questions, splits unlettered options and finds one or several correct answers marked by highlight, bold or symbols. Topics can be renamed and questions edited. Interface is in Uzbek, with a blue header and yellow highlights, like an exam trainer or flashcard quiz tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0c1130);--card:light-dark(#fff,#151b44);--ink:light-dark(#11152f,#eef0ff);--mut:light-dark(#5a5f84,#a3a8cf);--line:light-dark(#e1e4f1,#29316a);--pri:light-dark(#2340ff,#6e80ff);--pri2:light-dark(#e8ecff,#1f2a6e);--acc:#ffc83d;--ok:light-dark(#0f9a4b,#3ad37f);--okb:light-dark(#e3f7ea,#123a26);--bad:light-dark(#d93a40,#ff6b70);--badb:light-dark(#fde8e8,#45161b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--pri2);color:var(--pri);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.p{background:var(--pri);color:#fff}.btn.d{color:var(--bad);background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],input[type=search],textarea,select{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff}
+header .in{max-width:1240px;margin:auto;padding:22px 20px 26px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;opacity:.85;max-width:60ch}
+header .cr{display:inline-block;margin-top:12px;background:var(--acc);color:#1a1400;font-size:clamp(18px,2.6vw,24px);font-weight:700;padding:6px 14px;border-radius:10px}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#fs{color:#fff;background:rgba(255,255,255,.16);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+#fs:hover{background:rgba(255,255,255,.28)}
+.tg header .in{padding-top:calc(22px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+.tg .rh .in{padding-top:calc(12px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+.tg .rf .in{padding-bottom:calc(10px + var(--tg-safe-area-inset-bottom,0px))}
+.tg #toast{bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px))}
+#st{font-size:13px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:99px;white-space:nowrap}
+</style>
+<header><div class="in"><div><a href="./" style="color:#fff;opacity:.85;text-decoration:none;font-size:15px;display:inline-flex;min-height:36px;align-items:center">← Bosh menyu</a><h1>Test mashq</h1><p>Mavzu yarating, savol-javoblarni DOCX yoki PDF fayldan yuklang va testni alohida oynada ishlang.</p><div class="cr">Creator: Karimboyev Mirzabek</div></div><div class="hr"><span id="st">Yuklanmoqda…</span><button id="fs" hidden>⛶ To‘liq ekran</button></div></div></header>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+aside h2{font-size:15px;margin:2px 4px 10px;color:var(--mut);font-weight:600}
+#tl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.ti{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;text-align:left}
+.ti span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti small{background:var(--pri2);color:var(--pri);border-radius:99px;padding:1px 9px;font-weight:600;font-size:13px}
+.ti:hover{background:var(--pri2)}.ti.on{background:var(--pri);color:#fff}.ti.on small{background:#fff}
+.emp{color:var(--mut);padding:8px 12px;font-size:15px}
+#addT{width:100%;justify-content:center}
+main{min-height:60vh}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:14px}#tl{max-height:220px;overflow:auto}}
+</style>
+<div class="wrap">
+<aside><h2>Mavzular</h2><ul id="tl"></ul><button class="btn p" id="addT">+ Yangi mavzu</button></aside>
+<main id="main"></main>
+</div>
+
+<style>
+.top{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+#tn{font-size:clamp(24px,3.4vw,34px);font-weight:700;line-height:1.15;border:1px dashed transparent;background:transparent;padding:4px 8px;margin-left:-8px}
+#tn:hover,#tn:focus{border-color:var(--line);background:var(--bg)}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 14px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin:0 0 16px}
+.stats div{display:grid}.stats b{font-size:26px;line-height:1.1}.stats span{font-size:13px;color:var(--mut)}
+.stats .w b{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.go{background:var(--acc);color:#1a1400;font-size:17px;padding:0 22px}
+.warnb{margin:14px 0 0;background:var(--badb);color:var(--bad);border-radius:10px;padding:10px 14px;font-size:15px}
+.tools{display:flex;gap:10px;align-items:center;margin:18px 0 10px;flex-wrap:wrap}
+.tools input{flex:1 1 220px}
+.tools label{font-size:15px;color:var(--mut);display:flex;gap:6px;align-items:center;min-height:44px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.q.nc{border-color:var(--bad)}
+.qh{display:flex;gap:10px;align-items:start}
+.qh b{color:var(--pri);flex:none}
+.qh p{margin:0;flex:1;white-space:pre-wrap;font-weight:500}
+.acts{display:flex;gap:2px;flex:none}
+.acts button{font-size:13px;color:var(--mut);padding:6px 8px;border-radius:8px;min-height:36px}
+.acts button:hover{background:var(--pri2);color:var(--pri)}
+.op{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.op button{width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:15px;border:1px solid transparent;min-height:38px}
+.op button:hover{border-color:var(--line)}
+.op button.ok{background:var(--okb);color:var(--ok);font-weight:600}
+.q em{display:block;margin-top:8px;font-size:13px;color:var(--bad);font-style:normal}
+.more{text-align:center;margin:14px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.empty h2{margin:0 0 8px;font-size:28px;line-height:1.15}
+.fmt{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.fmt summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.fmt .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:4px 0 14px}
+.fmt pre{background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0 0;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.fmt h4{margin:0;font-size:15px}.fmt p{font-size:14px;color:var(--mut);margin:8px 0}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,10,30,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 12px;font-size:22px;line-height:1.2}
+.dlg .row{display:grid;gap:6px;margin-bottom:12px}
+.dlg .row>span{font-size:14px;color:var(--mut)}
+.dlg .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ck{display:flex;gap:8px;align-items:center;min-height:40px}
+.ck input{width:20px;height:20px}
+.oe{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.oe input[type=checkbox]{width:22px;height:22px;flex:none}
+.oe button{color:var(--bad);font-size:20px;width:36px;height:40px;flex:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:40;max-width:92vw;font-size:15px}
+#toast.on{display:flex}#toast button{color:var(--acc);font-weight:700;min-height:36px}
+</style>
+
+<style>
+#run{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}
+#run.on{display:flex}
+.rh{background:var(--pri);color:#fff}
+.rh .in{max-width:900px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.rh strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tm{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:8px}
+#tm.low{background:var(--acc);color:#1a1400}
+.rh button{color:#fff;font-size:26px;width:44px;height:44px;border-radius:10px}
+.pg{height:6px;background:rgba(255,255,255,.25)}.pg i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.rb{flex:1;overflow:auto}
+.rb .in{max-width:900px;margin:auto;padding:22px 16px 40px}
+.cnt{color:var(--mut);font-size:14px;font-weight:600}
+.rq{font-size:clamp(20px,2.6vw,26px);line-height:1.3;font-weight:600;margin:6px 0 20px;white-space:pre-wrap}
+.ro{display:grid;gap:10px}
+.ro button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-size:17px}
+.ro button:hover:not(:disabled){border-color:var(--pri)}
+.ro button i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pri2);color:var(--pri);font-weight:700}
+.ro button.sel{border-color:var(--pri);background:var(--pri2)}.ro button.sel i{background:var(--pri);color:#fff}
+.ro button.ok{border-color:var(--ok);background:var(--okb)}.ro button.ok i{background:var(--ok);color:#fff}
+.ro button.bad{border-color:var(--bad);background:var(--badb)}.ro button.bad i{background:var(--bad);color:#fff}
+.ro button:disabled{cursor:default}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:26px}
+.nav button{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.nav button.a{background:var(--pri2);color:var(--pri);border-color:var(--pri2)}
+.nav button.g{background:var(--okb);color:var(--ok)}.nav button.x{background:var(--badb);color:var(--bad)}
+.nav button.c{outline:2px solid var(--pri)}
+.rf{border-top:1px solid var(--line);background:var(--card)}
+.rf .in{max-width:900px;margin:auto;padding:10px 16px;display:flex;gap:8px;justify-content:space-between}
+.res{text-align:center;padding:10px 0 20px}
+.res .big{font-size:clamp(56px,10vw,84px);font-weight:700;line-height:1}
+.res p{color:var(--mut);margin:8px 0 18px}
+.res .bar{justify-content:center}
+.fb{margin:14px 0 0;font-weight:600;color:var(--bad);min-height:1.5em}
+.rv{background:var(--card);border:2px solid var(--ok);border-radius:18px;padding:22px 20px;margin-top:6px}
+.rv .lb{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 4px}
+.rv .vq{font-size:clamp(22px,3.2vw,32px);line-height:1.25;font-weight:600;margin:0 0 18px;white-space:pre-wrap}
+.rv .va{font-size:clamp(28px,4.6vw,44px);line-height:1.1;font-weight:700;color:var(--ok);margin:0 0 20px}
+.mn{background:var(--acc);color:#1a1400;border-radius:14px;padding:16px 18px}
+.mn .lb{color:#5a4700}
+.mn .mt{font-size:clamp(22px,3.4vw,32px);line-height:1.2;font-weight:700;margin:2px 0 6px}
+.mn .mx{font-size:16px;margin:0}
+.mn .mb{display:flex;justify-content:flex-end;margin-top:8px}
+.mn .mb button{font-size:14px;font-weight:600;color:#3d3000;text-decoration:underline;min-height:36px}
+.mh{color:var(--pri);font-weight:600;font-size:15px;margin:-8px 0 14px}
+.pgw{height:10px;background:var(--pri2);border-radius:99px;overflow:hidden;margin:12px 0}.pgw i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}.sm div{background:var(--bg);border-radius:12px;padding:10px 12px}.sm b{display:block;font-size:28px;line-height:1.1}.sm span{font-size:13px;color:var(--mut)}
+.pv{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.pv p{margin:0 0 4px;font-weight:600;white-space:pre-wrap}.pv li.k{color:var(--ok);font-weight:600}.pv ol{margin:0;padding-left:22px}
+.wl h3{margin:26px 0 10px}
+.wi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.wi p{margin:0 0 6px;font-weight:600;white-space:pre-wrap}
+.wi div{font-size:15px}.wi .y{color:var(--bad)}.wi .r{color:var(--ok)}
+</style>
+<div id="run" role="dialog" aria-modal="true" aria-label="Test oynasi">
+ <div class="rh"><div class="in"><strong id="rt"></strong><span id="tm" hidden></span><button id="rx" aria-label="Yopish">×</button></div><div class="pg"><i id="pgb"></i></div></div>
+ <div class="rb" id="rb"><div class="in" id="rbody"></div></div>
+ <div class="rf" id="rf"><div class="in"><button class="btn" id="prev">← Oldingi</button><button class="btn p" id="next">Keyingi →</button></div></div>
+</div>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<footer style="text-align:center;padding:26px 16px 34px;color:var(--mut);font-size:15px">Test mashq · Creator: <b style="color:var(--ink)">Karimboyev Mirzabek</b></footer>
+<div id="toast"><span id="tmsg"></span><button id="tact" hidden></button></div>
+<input type="file" id="fi" accept=".docx,.pdf,.txt" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const L='ABCDEFGHIJKL';
+const LS='testmashq.v1';
+let topics=[],cur=null,mode='load',db=null,me=null,filter='',onlyNC=false,shown=60;
+
+/* ---------- to'g'ri javoblar (bir nechta bo'lishi mumkin) ---------- */
+const cs=q=>Array.isArray(q.c)?q.c:(typeof q.c==='number'&&q.c>=0?[q.c]:[]);
+const has=q=>cs(q).length>0;
+const same=(a,b)=>a.length===b.length&&[...a].sort().every((x,i)=>x===[...b].sort()[i]);
+
+/* ---------- saqlash ---------- */
+const lsLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(topics))}catch(e){}};
+const path=id=>'data/users/'+me+'/'+id;
+const timers={};let chain=Promise.resolve();
+function status(){
+  $('#st').textContent=mode==='db'?'✓ Hisobingizda saqlanadi':mode==='err'?'Saqlashda xato — internetni tekshiring':'Shu brauzerda saqlanadi';
+}
+function save(t){
+  t.t=Date.now();
+  if(db){clearTimeout(timers[t.id]);timers[t.id]=setTimeout(()=>{
+    const data=JSON.parse(JSON.stringify(t));
+    chain=chain.then(()=>db.doc(path(t.id)).set(data)).then(()=>{if(mode==='err'){mode='db';status()}}).catch(()=>{mode='err';status()});
+  },500)}else lsSave();
+}
+function drop(t){
+  if(db){clearTimeout(timers[t.id]);chain=chain.then(()=>db.doc(path(t.id)).delete()).catch(()=>{mode='err';status()})}else lsSave();
+}
+const clean=x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.qs)?{...x,qs:x.qs.filter(q=>q&&Array.isArray(q.o)).map(q=>({...q,o:[...q.o],c:[...cs(q)]}))}:null;
+async function init(){
+  try{
+    const c=window.claude;
+    if(c&&typeof c.use==='function'){
+      const lim=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('vaqt')),ms))]);
+      const d=await lim(c.use('db'),9000),u=await lim(c.use('user'),9000);
+      if(d&&u){
+        const id=await lim(u.id(),9000);
+        const snap=await lim(d.collection('data/users/'+id).get(),10000);
+        me=id;db=d;mode='db';
+        topics=snap.docs.map(s=>clean(s.data())).filter(Boolean);
+      }
+    }
+  }catch(e){db=null;mode='load'}
+  if(!db){mode='local';topics=lsLoad().map(clean).filter(Boolean)}
+  topics.sort((a,b)=>(a.c||0)-(b.c||0));
+  cur=topics[0]?.id||null;
+  status();render();
+}
+
+/* ---------- yordamchi ---------- */
+const T=()=>topics.find(t=>t.id===cur);
+let tt;
+function toast(msg,act,fn){
+  $('#tmsg').textContent=msg;const b=$('#tact');
+  if(act){b.hidden=false;b.textContent=act;b.onclick=()=>{fn();hideToast()}}else b.hidden=true;
+  $('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,act?7000:3500);
+}
+const hideToast=()=>$('#toast').classList.remove('on');
+let onClose=null;
+function dialog(html,bind){$('#dlg').innerHTML=html;$('#ov').classList.add('on');onClose=null;bind&&bind($('#dlg'));const f=$('#dlg').querySelector('[autofocus]');f&&f.focus()}
+const closeDlg=()=>{$('#ov').classList.remove('on');const f=onClose;onClose=null;f&&f()};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+function ask(msg,ok='Ha',danger){return new Promise(r=>{
+  dialog(`<h3>${esc(msg)}</h3><div class="ft"><button class="btn" data-a="0">Bekor qilish</button><button class="btn ${danger?'d':'p'}" data-a="1" autofocus>${esc(ok)}</button></div>`,
+  d=>{onClose=()=>r(false);d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{onClose=null;closeDlg();r(b.dataset.a==='1')})});
+})}
+
+/* ---------- chizish ---------- */
+function renderSide(){
+  $('#tl').innerHTML=topics.length?topics.map(t=>`<li><button class="ti ${t.id===cur?'on':''}" data-id="${esc(t.id)}"><span>${esc(t.name)}</span><small>${t.qs.length}</small></button></li>`).join(''):'<li class="emp">Hali mavzu yo‘q</li>';
+}
+const FMT=`<details class="fmt"><summary>Qanday fayllarni tushunadi?</summary>
+<p>Fayl yuklanganda sun’iy intellekt uni o‘qib chiqadi: savollar sonini sanaydi, variantlarni ajratadi (A, B harflari bo‘lmasa ham) va to‘g‘ri javoblarni topadi. Bitta savolda bir nechta to‘g‘ri javob bo‘lishi mumkin.</p>
+<div class="g">
+<div><h4>Harfli variantlar</h4><p>To‘g‘ri javob oldida *, + yoki # belgisi, yoki qalin yozilgan.</p><pre>1. O‘zbekiston poytaxti?
+A) Samarqand
+*B) Toshkent
+C) Buxoro</pre></div>
+<div><h4>Harfsiz variantlar</h4><p>To‘g‘ri javob rangli fon (highlight) yoki qalin yozuv bilan belgilangan.</p><pre>I: Вопрос 10; mt=0.1
+#S: Ўлат касаллигини ташувчиси:
+- бурга   ← yashil fonda
+- бит
+- чивин</pre></div>
+<div><h4>Javob alohida / HEMIS</h4><p>“Javob: A, C”, oxirida “Kalit: 1-B, 2-AC” yoki ++++ / ==== / # formati.</p><pre>Suvning formulasi?
+====
+#H2O
+====
+CO2
+++++</pre></div>
+</div><p>Belgisi topilmagan savollar qizil ramkada chiqadi — to‘g‘ri variant(lar)ni bosib belgilaysiz. Eski .doc faylni Word’da .docx qilib saqlang. PDF’da rangli fon ko‘rinmaydi, shuning uchun imkon bo‘lsa DOCX yuklang.</p></details>`;
+
+function render(){
+  renderSide();
+  const t=T(),m=$('#main');
+  if(!t){
+    m.innerHTML=`<div class="empty"><h2>Birinchi mavzuni yarating</h2><p>Har bir mavzu — alohida test. Mavzu ochib, unga savol-javoblar faylini yuklaysiz, keyin “Testni boshlash” tugmasini bosasiz.</p><div class="bar"><button class="btn p" data-act="newT">+ Yangi mavzu</button><button class="btn" data-act="sample">Namuna mavzu qo‘shish</button></div></div>${FMT}`;
+    return;
+  }
+  const nc=t.qs.filter(q=>!has(q)).length,ready=t.qs.length-nc,multi=t.qs.filter(q=>cs(q).length>1).length;
+  const f=filter.toLowerCase();
+  const list=t.qs.map((q,i)=>({q,i})).filter(({q})=>(!onlyNC||!has(q))&&(!f||(q.q+' '+q.o.join(' ')).toLowerCase().includes(f)));
+  m.innerHTML=`<div class="top">
+   <input id="tn" type="text" value="${esc(t.name)}" aria-label="Mavzu nomi" maxlength="120">
+   <div class="hint">Nomini o‘zgartirish uchun ustiga bosing</div>
+   <div class="stats"><div><b>${t.qs.length}</b><span>savol</span></div>${multi?`<div><b>${multi}</b><span>bir nechta javobli</span></div>`:''}${nc?`<div class="w"><b>${nc}</b><span>javobsiz</span></div>`:''}<div><b>${t.last?t.last.p+'%':'—'}</b><span>oxirgi natija</span></div><div><b>${t.best!=null?t.best+'%':'—'}</b><span>eng yaxshi</span></div></div>
+   <div class="bar"><button class="btn go" data-act="start" ${ready?'':'disabled'}>▶ Testni boshlash</button><button class="btn p" data-act="file">Fayl yuklash (DOCX / PDF)</button><button class="btn" data-act="paste">Matndan qo‘shish</button><button class="btn" data-act="addQ">+ Savol</button><button class="btn d" data-act="delT">Mavzuni o‘chirish</button></div>
+   ${nc?`<div class="warnb">${nc} ta savolda to‘g‘ri javob belgilanmagan. Ular testga kirmaydi — to‘g‘ri variant(lar)ni bosib belgilang.</div>`:''}
+  </div>
+  ${t.qs.length?`<div class="tools"><input type="search" id="sq" placeholder="Savollardan qidirish…" value="${esc(filter)}">${nc?`<label><input type="checkbox" id="onc" ${onlyNC?'checked':''}> Faqat javobsizlar</label>`:''}${t.qs.length>1?`<button class="btn d" data-act="clearQ">Hammasini o‘chirish</button>`:''}</div>
+  <div id="ql">${list.slice(0,shown).map(qHtml).join('')||'<p class="emp">Hech narsa topilmadi</p>'}</div>${list.length>shown?`<div class="more"><button class="btn" data-act="more">Yana ko‘rsatish (${list.length-shown})</button></div>`:''}`
+  :`<div class="empty" style="margin-top:16px"><h2>Bu mavzuda hali savol yo‘q</h2><p>Savol va javoblar yozilgan DOCX yoki PDF faylni yuklang, matnni nusxa olib qo‘ying yoki savollarni qo‘lda qo‘shing.</p></div>`}
+  ${FMT}`;
+}
+function qHtml({q,i}){
+  const c=cs(q);
+  return `<article class="q ${c.length?'':'nc'}" data-i="${i}"><div class="qh"><b>${i+1}.</b><p>${esc(q.q)}</p><span class="acts"><button data-act="editQ">Tahrirlash</button><button data-act="delQ">O‘chirish</button></span></div>
+  <ol class="op">${q.o.map((o,j)=>`<li><button data-act="set" data-j="${j}" class="${c.includes(j)?'ok':''}" title="To‘g‘ri javob sifatida belgilash / olib tashlash">${L[j]||j+1}) ${esc(o)}${c.includes(j)?' ✓':''}</button></li>`).join('')}</ol>
+  ${c.length?(c.length>1?`<em style="color:var(--pri)">${c.length} ta to‘g‘ri javob</em>`:''):'<em>To‘g‘ri javob belgilanmagan — variantni bosing (bir nechtasini belgilash mumkin)</em>'}</article>`;
+}
+
+/* ---------- mavzular ---------- */
+function newTopic(name,qs=[]){
+  const t={id:uid(),name:name||'Yangi mavzu',qs,c:Date.now(),t:Date.now()};
+  topics.push(t);cur=t.id;filter='';onlyNC=false;shown=60;save(t);render();return t;
+}
+$('#addT').onclick=()=>{newTopic('Yangi mavzu '+(topics.length+1));setTimeout(()=>{const i=$('#tn');i&&(i.focus(),i.select())},30)};
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('.ti');if(b){cur=b.dataset.id;filter='';onlyNC=false;shown=60;render();if(innerWidth<760)$('#main').scrollIntoView({behavior:'smooth'})}});
+
+const main=$('#main');
+main.addEventListener('change',e=>{
+  if(e.target.id==='tn'){const t=T(),v=e.target.value.trim();if(t&&v&&v!==t.name){t.name=v;save(t);renderSide();toast('Mavzu nomi saqlandi')}else if(t)e.target.value=t.name}
+  if(e.target.id==='onc'){onlyNC=e.target.checked;shown=60;render()}
+});
+main.addEventListener('keydown',e=>{if(e.target.id==='tn'&&e.key==='Enter')e.target.blur()});
+main.addEventListener('input',e=>{if(e.target.id==='sq'){filter=e.target.value;shown=60;const pos=e.target.selectionStart;render();const s=$('#sq');s.focus();s.setSelectionRange(pos,pos)}});
+main.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,t=T(),art=b.closest('.q'),i=art?+art.dataset.i:-1;
+  if(a==='newT')$('#addT').click();
+  if(a==='sample')newTopic('Namuna: Informatika asoslari',SAMPLE().map(x=>({id:uid(),...x})));
+  if(a==='file')$('#fi').click();
+  if(a==='paste')pasteDlg();
+  if(a==='addQ')editDlg(-1);
+  if(a==='editQ')editDlg(i);
+  if(a==='more'){shown+=100;render()}
+  if(a==='start')setupDlg();
+  if(a==='set'){const q=t.qs[i],j=+b.dataset.j,c=cs(q);q.c=c.includes(j)?c.filter(x=>x!==j):[...c,j].sort((x,y)=>x-y);save(t);render()}
+  if(a==='delQ'){const [q]=t.qs.splice(i,1);save(t);render();toast('Savol o‘chirildi','Qaytarish',()=>{t.qs.splice(i,0,q);save(t);render()})}
+  if(a==='clearQ'&&await ask(`“${t.name}” mavzusidagi barcha ${t.qs.length} ta savol o‘chirilsinmi?`,'O‘chirish',1)){const old=t.qs;t.qs=[];save(t);render();toast('Savollar o‘chirildi','Qaytarish',()=>{t.qs=old;save(t);render()})}
+  if(a==='delT'&&await ask(`“${t.name}” mavzusi o‘chirilsinmi?`,'O‘chirish',1)){
+    const idx=topics.indexOf(t);topics.splice(idx,1);drop(t);cur=topics[Math.max(0,idx-1)]?.id||null;render();
+    toast('Mavzu o‘chirildi','Qaytarish',()=>{topics.splice(idx,0,t);cur=t.id;save(t);render()});
+  }
+});
+
+/* ---------- savol tahrirlash ---------- */
+function editDlg(i){
+  const t=T(),q=i>=0?t.qs[i]:{q:'',o:['','','',''],c:[]};
+  let o=[...q.o],c=[...cs(q)];
+  const opts=()=>o.map((x,j)=>`<div class="oe"><input type="checkbox" value="${j}" ${c.includes(j)?'checked':''} aria-label="To‘g‘ri javob ${L[j]}"><b>${L[j]||j+1})</b><input type="text" data-j="${j}" value="${esc(x)}" placeholder="Variant ${L[j]||j+1}"><button data-rm="${j}" aria-label="Variantni o‘chirish">×</button></div>`).join('');
+  dialog(`<h3>${i>=0?'Savolni tahrirlash':'Yangi savol'}</h3>
+   <label class="row"><span>Savol matni</span><textarea id="eq" rows="3" autofocus>${esc(q.q)}</textarea></label>
+   <div class="row"><span>Variantlar (to‘g‘ri javob(lar)ni belgilang — bir nechtasi mumkin)</span><div id="eo">${opts()}</div><button class="btn" id="ea" style="justify-self:start">+ Variant</button></div>
+   <div class="ft"><button class="btn" id="ec">Bekor qilish</button><button class="btn p" id="es">Saqlash</button></div>`,d=>{
+    const sync=()=>{o=[...d.querySelectorAll('#eo input[type=text]')].map(x=>x.value);c=[...d.querySelectorAll('#eo input[type=checkbox]:checked')].map(x=>+x.value)};
+    d.querySelector('#ea').onclick=()=>{sync();if(o.length<12){o.push('');d.querySelector('#eo').innerHTML=opts()}};
+    d.querySelector('#eo').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(!r)return;sync();const j=+r.dataset.rm;if(o.length<=2)return;o.splice(j,1);c=c.filter(x=>x!==j).map(x=>x>j?x-1:x);d.querySelector('#eo').innerHTML=opts()});
+    d.querySelector('#ec').onclick=closeDlg;
+    d.querySelector('#es').onclick=()=>{
+      sync();const qt=d.querySelector('#eq').value.trim();
+      const keep=o.map((x,j)=>({x:x.trim(),j})).filter(v=>v.x);
+      if(!qt||keep.length<2){toast('Savol matni va kamida 2 ta variant kerak');return}
+      const nq={...q,id:q.id||uid(),q:qt,o:keep.map(v=>v.x),c:keep.map((v,k)=>c.includes(v.j)?k:-1).filter(k=>k>=0)};
+      if(i>=0)t.qs[i]=nq;else t.qs.push(nq);
+      save(t);closeDlg();render();toast(i>=0?'Savol saqlandi':'Savol qo‘shildi');
+    };
+  });
+}
+
+/* ---------- fayl o'qish ---------- */
+const loaded={};
+const loadJs=src=>loaded[src]||(loaded[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete loaded[src];rej(new Error('load'))};document.head.appendChild(s)}));
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+/* DOCX: qalin yozuv va rangli fonni (highlight / shading) ham o'qiydi */
+async function readDocx(buf){
+  await loadJs(CDN+'jszip/3.10.1/jszip.min.js');
+  const zip=await window.JSZip.loadAsync(buf);
+  const f=zip.file('word/document.xml');if(!f)throw new Error('docx emas');
+  const xml=new DOMParser().parseFromString(await f.async('string'),'application/xml');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const kids=(el,name)=>[...el.childNodes].filter(n=>n.namespaceURI===W&&n.localName===name);
+  const att=(el,name)=>el&&(el.getAttributeNS(W,name)||el.getAttribute('w:'+name));
+  const shaded=sh=>{const v=(att(sh,'fill')||'').toLowerCase();return v&&v!=='auto'&&v!=='ffffff'&&v!=='000000'};
+  const out=[];
+  for(const p of xml.getElementsByTagNameNS(W,'p')){
+    const ppr=kids(p,'pPr')[0],pSh=ppr&&kids(ppr,'shd')[0],pHi=pSh&&shaded(pSh);
+    let segs=[{t:'',b:0,h:0,n:0}];
+    const runs=p.getElementsByTagNameNS(W,'r');
+    for(const r of runs){
+      const rp=kids(r,'rPr')[0];
+      const bEl=rp&&kids(rp,'b')[0],bold=bEl&&!['0','false'].includes(att(bEl,'val'));
+      const hEl=rp&&kids(rp,'highlight')[0],sh=rp&&kids(rp,'shd')[0];
+      const hi=(hEl&&(att(hEl,'val')||'none')!=='none')||(sh&&shaded(sh))||pHi;
+      for(const n of r.childNodes){
+        if(n.namespaceURI!==W)continue;
+        if(n.localName==='br'||n.localName==='cr'){segs.push({t:'',b:0,h:0,n:0});continue}
+        const txt=n.localName==='t'?n.textContent:n.localName==='tab'?' ':'';
+        if(!txt)continue;
+        const s=segs[segs.length-1],len=txt.replace(/\s/g,'').length;
+        s.t+=txt;s.n+=len;if(bold)s.b+=len;if(hi)s.h+=len;
+      }
+    }
+    for(const s of segs)out.push({t:s.t,b:s.n>0&&s.b>=s.n*.6,h:s.n>0&&s.h>=s.n*.6});
+  }
+  return out;
+}
+async function readPdf(buf){
+  await loadJs(CDN+'pdf.js/3.11.174/pdf.min.js');
+  await loadJs(CDN+'pdf.js/3.11.174/pdf.worker.min.js');
+  const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;
+  const out=[];
+  for(let n=1;n<=pdf.numPages;n++){
+    const tc=await (await pdf.getPage(n)).getTextContent();
+    let line='',y0=null;
+    for(const it of tc.items){
+      const y=it.transform?it.transform[5]:y0;
+      if(y0!==null&&Math.abs(y-y0)>3&&line){out.push({t:line});line=''}
+      line+=it.str;y0=y;
+      if(it.hasEOL){out.push({t:line});line='';y0=null}
+    }
+    if(line)out.push({t:line});
+  }
+  return out;
+}
+$('#fi').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const name=f.name.toLowerCase();
+  if(name.endsWith('.doc')){toast('Eski .doc format o‘qilmaydi — Word’da .docx qilib saqlang');return}
+  dialog(`<h3>Fayl o‘qilmoqda…</h3><p>${esc(f.name)}</p>`);
+  try{
+    const buf=await f.arrayBuffer();
+    const lines=name.endsWith('.pdf')?await readPdf(buf):name.endsWith('.docx')?await readDocx(buf):(await f.text()).split(/\r?\n/).map(t=>({t}));
+    analyze(lines,f.name);
+  }catch(err){
+    dialog(`<h3>Faylni o‘qib bo‘lmadi</h3><p>Fayl buzilgan yoki rasm ko‘rinishida (skaner qilingan) bo‘lishi mumkin. Fayldagi matnni nusxa olib, “Matndan qo‘shish” orqali qo‘yib ko‘ring.</p><div class="ft"><button class="btn p" id="ok">Tushunarli</button></div>`,d=>d.querySelector('#ok').onclick=closeDlg);
+  }
+});
+function pasteDlg(){
+  dialog(`<h3>Matndan qo‘shish</h3><label class="row"><span>Savol va javoblarni shu yerga qo‘ying. To‘g‘ri javob oldiga * qo‘ying yoki “Javob: B” deb yozing.</span><textarea id="pt" rows="12" autofocus placeholder="1. Savol matni?&#10;variant&#10;*to‘g‘ri variant&#10;variant"></textarea></label><div class="ft"><button class="btn" id="pc">Bekor qilish</button><button class="btn p" id="pa">Tahlil qilish</button></div>`,d=>{
+    d.querySelector('#pc').onclick=closeDlg;
+    d.querySelector('#pa').onclick=()=>{const v=d.querySelector('#pt').value;if(!v.trim())return;analyze(v.split(/\r?\n/).map(t=>({t})),'matn')};
+  });
+}
+
+/* ---------- tahlil: avval sun'iy intellekt, bo'lmasa qoidalar ---------- */
+let abortAI=null;
+async function analyze(lines,src){
+  const {key}=prep(lines);
+  let qs=null,how='ai';
+  const sample=await getSample();
+  if(sample){
+    abortAI=new AbortController();const sig=abortAI.signal;
+    dialog(`<h3>Sun’iy intellekt tahlil qilmoqda…</h3><p id="ap">Savollar, variantlar va to‘g‘ri javoblar ajratilmoqda.</p><div class="pgw"><i id="apb"></i></div><div class="ft"><button class="btn" id="ac">Oddiy usulda tahlil qilish</button></div>`,d=>{d.querySelector('#ac').onclick=()=>abortAI&&abortAI.abort()});
+    qs=await aiParse(lines,key,sig,(i,n,found)=>{const p=$('#ap'),b=$('#apb');if(p)p.textContent=`${i} / ${n} qism tayyor · ${found} ta savol topildi`;if(b)b.style.width=(i/n*100)+'%'});
+    abortAI=null;
+  }
+  if(!qs||!qs.length){qs=parse(lines);how='rule'}
+  review(qs,src,how);
+}
+function review(qs,src,how){
+  if(!qs.length){
+    dialog(`<h3>Savollar topilmadi</h3><p>“${esc(src)}” ichidan test savollarini ajratib bo‘lmadi.</p>${FMT.replace('<details','<details open')}<div class="ft"><button class="btn p" id="ok">Yopish</button></div>`,d=>d.querySelector('#ok').onclick=closeDlg);
+    return;
+  }
+  const miss=qs.filter(q=>!has(q)).length,multi=qs.filter(q=>cs(q).length>1).length;
+  const pv=qs.slice(0,3).map((q,k)=>`<div class="pv"><p>${k+1}. ${esc(q.q)}</p><ol type="A">${q.o.map((o,j)=>`<li class="${cs(q).includes(j)?'k':''}">${esc(o)}${cs(q).includes(j)?' ✓':''}</li>`).join('')}</ol></div>`).join('');
+  dialog(`<h3>${qs.length} ta savol topildi</h3>
+   <div class="sm"><div><b>${qs.length}</b><span>savol</span></div><div><b>${multi}</b><span>bir nechta to‘g‘ri javobli</span></div><div><b style="color:${miss?'var(--bad)':'var(--ok)'}">${miss}</b><span>javobi topilmagan</span></div></div>
+   <p class="hint">${how==='ai'?'Sun’iy intellekt tahlil qildi.':'Oddiy usulda tahlil qilindi.'} Dastlabki savollar:</p>${pv}
+   ${miss?`<p class="hint">Javobi topilmagan savollarni qo‘shgandan keyin variantni bosib belgilaysiz.</p>`:''}
+   <div class="ft"><button class="btn" id="rc">Bekor qilish</button>${how==='ai'?'<button class="btn" id="rr">Oddiy usulda qayta</button>':''}<button class="btn p" id="ra" autofocus>Mavzuga qo‘shish</button></div>`,d=>{
+    d.querySelector('#rc').onclick=closeDlg;
+    const rr=d.querySelector('#rr');if(rr)rr.onclick=()=>review(parse(lastLines),src,'rule');
+    d.querySelector('#ra').onclick=()=>{closeDlg();importQs(qs)};
+  });
+}
+let lastLines=[];
+function importQs(qs){
+  const t=T();if(!t)return;
+  const start=t.qs.length;
+  t.qs.push(...qs);save(t);filter='';onlyNC=false;shown=60;render();
+  toast(`${qs.length} ta savol qo‘shildi`,'Bekor qilish',()=>{t.qs.splice(start,qs.length);save(t);render()});
+}
+
+/* ---------- sun'iy intellekt bilan ajratish ---------- */
+let sampler=null;
+const getSample=()=>sampler||(sampler=(window.claude&&typeof window.claude.use==='function')?Promise.race([window.claude.use('sample').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]):Promise.resolve(null));
+function encode(l){
+  const t=(l.t||'').replace(/ /g,' ').trim();if(!t)return'';
+  let s=t;if(l.b)s='**'+s+'**';if(l.h)s='=='+s+'==';return s;
+}
+async function aiParse(lines,key,sig,prog){
+  lastLines=lines;
+  const sample=await getSample();if(!sample)return null;
+  const enc=lines.map(encode);
+  const chunks=[];let buf=[],len=0;
+  const startQ=t=>!t||/^(?:==|\*\*)?\s*(?:\d+\s*[.)]|I\s*:|V\d*\s*:|#?S\s*:|\+{4,})/.test(t);
+  for(let k=0;k<enc.length;k++){
+    const t=enc[k];
+    if(len>3500&&startQ(t)){chunks.push({txt:buf.join('\n'),from:buf.from,to:k});buf=[];len=0}
+    if(!buf.length)buf.from=k;
+    buf.push(t);len+=t.length+1;
+  }
+  if(buf.join('').trim())chunks.push({txt:buf.join('\n'),from:buf.from,to:enc.length});
+  const all=[];
+  prog(0,chunks.length,0);
+  for(let i=0;i<chunks.length;i++){
+    if(sig.aborted)return null;
+    let got=null;
+    try{got=await aiChunk(sample,chunks[i].txt,sig)}catch(e){if(sig.aborted)return null;if(e&&e.code==='not_granted')return null}
+    if(!got)got=parse(lines.slice(chunks[i].from,chunks[i].to));
+    all.push(...got);
+    prog(i+1,chunks.length,all.length);
+  }
+  return all.map((q,k)=>{
+    let c=cs(q);
+    if(!c.length&&key){const kk=key[q.n??k+1];if(kk)c=kk.filter(x=>x<q.o.length)}
+    return{id:uid(),q:q.q,o:q.o,c};
+  });
+}
+async function aiChunk(sample,txt,sig){
+  const prompt=`Quyida test savollari yozilgan hujjat matnining bir qismi berilgan. Undagi BARCHA test savollarini topib, JSON ko‘rinishida ajratib ber.
+
+Qoidalar:
+- Variantlar A), B) harflari bilan belgilanmagan bo‘lishi mumkin. Masalan savoldan keyingi “- …” bilan boshlangan qatorlar yoki shunchaki keyingi qatorlar variantlar bo‘ladi. Variantlar bir qatorga ketma-ket yozilgan bo‘lishi ham mumkin — ularni ajrat.
+- “I: Вопрос 10; mt=0.1”, “V1:” kabi xizmat qatorlari, sarlavhalar va izohlar savol emas — ularni tashlab ket. “S:”, “#S:” savol matnining boshlanishini bildiradi.
+- Savol raqamini, “S:”, “#S:”, variant harfini (A), B.) va variant boshidagi “-”, “+:”, “-:” belgilarini matndan olib tashla. Qolgan matnni o‘zgartirma, tarjima qilma, yozuvini (kirill/lotin) o‘zgartirma.
+- To‘g‘ri javoblarni FAQAT hujjatdagi belgilar bo‘yicha aniqla:
+  • ==matn== — bu qator rangli fon bilan ajratilgan (highlight), ya’ni to‘g‘ri javob;
+  • **matn** — qalin yozilgan; agar savolning hamma variantlari qalin bo‘lmasa, qalin variant to‘g‘ri javob;
+  • variant oldida yoki oxirida *, +, #, ✓ belgisi yoki “+:” prefiksi;
+  • “Javob: B”, “To‘g‘ri javob: A, C” kabi qatorlar yoki javoblar kaliti.
+- Bitta savolda bir nechta to‘g‘ri javob bo‘lishi mumkin — barchasini ko‘rsat.
+- Hujjatda belgi bo‘lmasa, javobni o‘zing taxmin qilma — "correct" bo‘sh ro‘yxat bo‘lsin.
+- Matn oxiridagi savol kesilib qolgan bo‘lsa (variantlari to‘liq bo‘lmasa), uni ham kiritaver.
+
+Faqat JSON qaytar, boshqa hech narsa yozma:
+{"questions":[{"n":hujjatdagi savol raqami yoki null,"q":"savol matni","options":["variant 1","variant 2"],"correct":[0 dan boshlangan to‘g‘ri variant indekslari]}]}
+
+Matn:
+<<<
+${txt}
+>>>`;
+  let v;
+  if(typeof sample.json==='function')v=await sample.json(prompt,{modelTier:'default',signal:sig});
+  else{const r=await sample(prompt,{modelTier:'default',signal:sig});const s=r.text,a=s.indexOf('{'),b=s.lastIndexOf('}');v=JSON.parse(s.slice(a,b+1))}
+  const arr=Array.isArray(v)?v:v&&Array.isArray(v.questions)?v.questions:null;
+  if(!arr)return null;
+  return arr.map(x=>{
+    const o=(Array.isArray(x.options)?x.options:[]).map(s=>String(s??'').trim()).filter(Boolean);
+    const c=(Array.isArray(x.correct)?x.correct:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<o.length);
+    return{n:Number.isInteger(x.n)?x.n:null,q:String(x.q??'').trim(),o,c:[...new Set(c)].sort((a,b)=>a-b)};
+  }).filter(x=>x.q&&x.o.length>=2);
+}
+
+/* ---------- qoidalar asosida ajratish (zaxira) ---------- */
+const CYR='АБВГДЕЖЗ';
+const li=ch=>{ch=ch.toUpperCase();const i=L.indexOf(ch);return i>=0?i:CYR.indexOf(ch)};
+const LET='[A-Fa-fА-Еа-е]';
+const KP=`(?:\\d+\\s*[-–.)]\\s*${LET}(?:\\s*[,&]?\\s*${LET}(?![A-Za-zА-Яа-я]))*\\s*[,;]?\\s*)`;
+const KEYL=new RegExp(`^(?:(?:kalit|javoblar|ответы|answers)\\s*[:\\-–]?\\s*${KP}+|${KP}{2,})$`,'i');
+const KEYM=new RegExp(`(\\d+)\\s*[-–.)]\\s*(${LET}(?:\\s*[,&]?\\s*${LET}(?![A-Za-zА-Яа-я]))*)`,'g');
+const OPT=/^([*+#]?)\s*([A-Fa-fА-Еа-е])\s*[).]\s*([*+#]?)\s*(.+)$/;
+const BUL=/^(\+:|-:|[-–•·▪●○◦]\s|[*+#✓✔]\s*)/;
+const BUL0=/^(\+:|-:|[-–•·▪●○◦]\s)/;
+const ANS=/^(?:to['ʻ‘’`]?g['ʻ‘’`]?ri\s+javob(?:lar)?|javob(?:lar)?|ответ|правильный ответ|answer)\s*[:\-–]\s*(.+)$/i;
+const NUM=/^(\d+)\s*[.)]\s*(.*)$/;
+const HDR=/^(?:I|V\d*)\s*:/;
+const QPF=/^#?\s*S\s*:\s*/;
+const TRAIL=/\s*(\(\+\)|\*|✓|✔)$/;
+const lettersOf=s=>(s.match(/[A-Fa-fА-Еа-е]/g)||[]).map(li).filter(x=>x>=0);
+function prep(lines){
+  const key={},rows=[];
+  for(const l of lines){
+    const t=(l.t||'').replace(/ /g,' ').trim();
+    if(!t){rows.push({blank:1});continue}
+    if(KEYL.test(t)){for(const m of t.matchAll(KEYM))key[+m[1]]=lettersOf(m[2]);continue}
+    t.split(/\s+(?=[*+#]?\s?[A-F]\)\s)/).forEach(p=>rows.push({t:p.trim(),b:l.b,h:l.h}));
+  }
+  return{key,rows};
+}
+function parseHemis(text){
+  return text.split(/\+{4,}/).map(b=>b.split(/={4,}/).map(s=>s.trim()).filter(Boolean)).filter(p=>p.length>=3).map(p=>{
+    const c=[];const o=p.slice(1).map((s,j)=>{if(/^#/.test(s)){c.push(j);return s.replace(/^#\s*/,'')}return s});
+    return{id:uid(),q:p[0].replace(/^\d+\s*[.)]\s*/,'').trim(),o,c};
+  });
+}
+function parse(lines){
+  lastLines=lines;
+  const text=lines.map(l=>l.t||'').join('\n');
+  if(/\+{4,}/.test(text)&&/={4,}/.test(text))return parseHemis(text);
+  const {key,rows}=prep(lines);
+  const isHdr=r=>!r.blank&&HDR.test(r.t);
+  const isNum=r=>!r.blank&&NUM.test(r.t)&&!OPT.test(r.t);
+  const isQ=r=>!r.blank&&QPF.test(r.t);
+  const hdr=rows.filter(isHdr).length>=2,sq=!hdr&&rows.filter(isQ).length>=2,num=!hdr&&!sq&&rows.filter(isNum).length>=2;
+  const blocks=[];let b=null;
+  for(const r of rows){
+    if(hdr){if(isHdr(r)){b={n:null,ls:[]};blocks.push(b)}else if(b&&!r.blank)b.ls.push(r)}
+    else if(sq){if(isQ(r)){b={n:null,ls:[r]};blocks.push(b)}else if(b&&!r.blank)b.ls.push(r)}
+    else if(num){if(isNum(r)){const m=r.t.match(NUM);b={n:+m[1],ls:[{...r,t:m[2]}]};blocks.push(b)}else if(b&&!r.blank)b.ls.push(r)}
+    else{if(r.blank){b=null;continue}if(!b){b={n:null,ls:[]};blocks.push(b)}b.ls.push(r)}
+  }
+  return blocks.map((x,i)=>block(x,i,key)).filter(Boolean);
+}
+function block(bk,i,key){
+  let ls=bk.ls.filter(x=>x.t);let ans=null;
+  ls=ls.filter(x=>{const m=x.t.match(ANS);if(m){ans=m[1].trim();return false}return true});
+  const qi=ls.findIndex(x=>QPF.test(x.t));
+  if(qi>0)ls=ls.slice(qi);
+  if(qi>=0)ls[0]={...ls[0],t:ls[0].t.replace(QPF,'')};
+  let qL,oL,kind;
+  const fo=ls.findIndex((x,k)=>k>0&&OPT.test(x.t));
+  const fb=ls.findIndex((x,k)=>k>0&&BUL0.test(x.t));
+  if(fo>0){kind='let';qL=ls.slice(0,fo);oL=[];for(const x of ls.slice(fo)){if(OPT.test(x.t))oL.push({...x});else if(oL.length)oL[oL.length-1].t+=' '+x.t}}
+  else if(fb>0&&ls.slice(fb).filter(x=>BUL0.test(x.t)).length>=2){kind='bul';qL=ls.slice(0,fb);oL=[];for(const x of ls.slice(fb)){if(BUL.test(x.t))oL.push({...x});else if(oL.length)oL[oL.length-1].t+=' '+x.t}}
+  else{kind='raw';let e=qi>=0?0:ls.findIndex(x=>/[?:]\s*$/.test(x.t));if(e<0)e=0;qL=ls.slice(0,e+1);oL=ls.slice(e+1)}
+  if(!qL.length||oL.length<2||oL.length>12)return null;
+  const o=[],c=[];
+  oL.forEach((x,j)=>{
+    let t=x.t,ok=false;
+    if(kind==='let'){const m=t.match(OPT);t=m[4];ok=!!(m[1]||m[3])}
+    else if(kind==='bul'){const m=t.match(BUL);const p=m[1].trim();if(p==='+:'||/^[*+#✓✔]$/.test(p))ok=true;t=t.slice(m[0].length)}
+    else if(/^[*+#✓✔]/.test(t)){ok=true;t=t.replace(/^[*+#✓✔]\s*/,'')}
+    if(TRAIL.test(t)){ok=true;t=t.replace(TRAIL,'')}
+    o.push(t.trim());if(ok)c.push(j);
+  });
+  if(!c.length){const hs=oL.map(x=>!!x.h),n=hs.filter(Boolean).length;if(n&&n<o.length)hs.forEach((v,j)=>v&&c.push(j))}
+  if(!c.length){const bs=oL.map(x=>!!x.b),n=bs.filter(Boolean).length;if(n&&n<o.length)bs.forEach((v,j)=>v&&c.push(j))}
+  if(!c.length&&ans){
+    if(/^[A-Fa-fА-Еа-е](?:\s*(?:,|;|&|va|и|and)?\s*[A-Fa-fА-Еа-е])*\.?$/.test(ans))lettersOf(ans).forEach(x=>x<o.length&&c.push(x));
+    else{const nm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');ans.split(/[;,]/).forEach(a=>{const k=o.findIndex(x=>nm(x)===nm(a));if(k>=0)c.push(k)})}
+  }
+  if(!c.length){const k=key[bk.n??i+1];if(k)k.forEach(x=>x<o.length&&c.push(x))}
+  return{id:uid(),q:qL.map(x=>x.t).join('\n').replace(/^[*+#]\s*/,'').trim(),o,c:[...new Set(c)].sort((a,b)=>a-b)};
+}
+
+/* ---------- test sozlash ---------- */
+function setupDlg(){
+  const t=T(),n=t.qs.filter(has).length;
+  dialog(`<h3>Testni boshlash</h3>
+   <label class="row"><span>Savollar soni (jami ${n} ta tayyor)</span><input type="number" id="sn" min="1" max="${n}" value="${Math.min(n,25)}"></label>
+   <label class="row"><span>Rejim</span><select id="sm"><option value="i">O‘rganish: to‘g‘ri javobni topguncha + eslab qolish usuli</option><option value="e">Javoblarni oxirida ko‘rsatish (imtihon kabi)</option></select></label>
+   <label class="row"><span>Vaqt (daqiqa, 0 — cheklanmagan)</span><input type="number" id="stm" min="0" max="300" value="0"></label>
+   <label class="ck"><input type="checkbox" id="sh" checked> Savollarni aralashtirish</label>
+   <label class="ck"><input type="checkbox" id="so" checked> Variantlarni aralashtirish</label>
+   <div class="ft"><button class="btn" id="sc">Bekor qilish</button><button class="btn go" id="sg" autofocus>▶ Boshlash</button></div>`,d=>{
+    d.querySelector('#sc').onclick=closeDlg;
+    d.querySelector('#sg').onclick=()=>{
+      const pool=t.qs.filter(has);
+      const cnt=Math.max(1,Math.min(pool.length,+d.querySelector('#sn').value||pool.length));
+      closeDlg();
+      startRun(t,pool,{cnt,mode:d.querySelector('#sm').value,min:Math.max(0,+d.querySelector('#stm').value||0),sh:d.querySelector('#sh').checked,so:d.querySelector('#so').checked});
+    };
+  });
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- test oynasi ---------- */
+let run=null,tick=null;
+function startRun(t,pool,cfg){
+  let list=cfg.sh?shuffle(pool):[...pool];list=list.slice(0,cfg.cnt);
+  const qs=list.map(q=>{const idx=q.o.map((_,j)=>j);const ord=cfg.so?shuffle(idx):idx;return{q:q.q,o:ord.map(j=>q.o[j]),c:cs(q).map(j=>ord.indexOf(j)).sort((a,b)=>a-b),src:q}});
+  run={t,cfg,qs,pk:qs.map(()=>[]),sv:qs.map(()=>false),mn:{},i:0,done:false,start:Date.now(),end:cfg.min?Date.now()+cfg.min*60000:0};
+  $('#rt').textContent=t.name;$('#run').classList.add('on');tgBack(true);document.body.style.overflow='hidden';
+  clearInterval(tick);
+  if(run.end){$('#tm').hidden=false;tick=setInterval(timer,500);timer()}else $('#tm').hidden=true;
+  drawRun();
+}
+function timer(){
+  if(!run||run.done)return;const left=Math.max(0,run.end-Date.now());
+  const s=Math.ceil(left/1000);$('#tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  $('#tm').classList.toggle('low',s<=60);
+  if(left<=0){toast('Vaqt tugadi!');finish()}
+}
+const wrongPk=(q,pk)=>pk.filter(j=>!q.c.includes(j));
+function isRight(k){const r=run,q=r.qs[k],pk=r.pk[k];return r.cfg.mode==='i'?r.sv[k]&&!wrongPk(q,pk).length:same(pk,q.c)}
+function drawRun(){
+  const r=run,q=r.qs[r.i],pk=r.pk[r.i],inst=r.cfg.mode==='i',sv=r.sv[r.i],multi=q.c.length>1;
+  const answered=inst?r.sv.filter(Boolean).length:r.pk.filter(x=>x.length).length;
+  $('#pgb').style.width=(answered/r.qs.length*100)+'%';
+  const nav=`<div class="nav">${r.qs.map((qq,k)=>{let c='';if(inst){if(wrongPk(qq,r.pk[k]).length)c='x';else if(r.sv[k])c='g'}else if(r.pk[k].length)c='a';return`<button data-k="${k}" class="${c} ${k===r.i?'c':''}" aria-label="Savol ${k+1}">${k+1}</button>`}).join('')}</div>`;
+  let body;
+  if(inst&&sv){
+    const h=mnHtml(r.i);
+    body=`<div class="cnt">Savol ${r.i+1} / ${r.qs.length} · ${wrongPk(q,pk).length?'Topdingiz!':'Birinchi urinishda to‘g‘ri! 🎉'}</div>
+    <div class="rv"><p class="lb">Savol</p><p class="vq">${esc(q.q)}</p><p class="lb">${multi?'To‘g‘ri javoblar':'To‘g‘ri javob'}</p><p class="va">${q.c.map(j=>esc(q.o[j])).join('<br>')}</p>
+    <div class="mn" id="mn" ${h?'':'hidden'}>${h}</div></div>`;
+  }else{
+    const found=pk.filter(j=>q.c.includes(j)).length;
+    body=`<div class="cnt">Savol ${r.i+1} / ${r.qs.length}</div><div class="rq">${esc(q.q)}</div>
+    ${multi?`<div class="mh">Bu savolda ${q.c.length} ta to‘g‘ri javob bor${inst&&found?` — ${found} tasini topdingiz`:''}${!inst?' — hammasini belgilang':''}</div>`:''}
+    <div class="ro">${q.o.map((o,j)=>{let c='',dis=false;if(inst){if(pk.includes(j)){c=q.c.includes(j)?'ok':'bad';dis=true}}else if(pk.includes(j))c='sel';return`<button data-j="${j}" class="${c}" ${dis?'disabled':''}><i>${L[j]||j+1}</i><span>${esc(o)}</span></button>`}).join('')}</div>
+    ${inst?`<div class="fb" aria-live="polite">${pk.length&&!q.c.includes(pk[pk.length-1])?'✗ Xato! Yana urinib ko‘ring.':pk.length&&multi?'<span style="color:var(--ok)">✓ To‘g‘ri! Qolganlarini ham toping.</span>':''}</div>`:''}`;
+  }
+  $('#rbody').innerHTML=body+nav;
+  $('#prev').disabled=r.i===0;
+  const last=r.i===r.qs.length-1;
+  $('#next').textContent=last?'Yakunlash ✓':(inst&&sv?'Keyingi savol →':'Keyingi →');
+  $('#rf').hidden=false;$('#rb').scrollTop=0;
+}
+$('#rbody').addEventListener('click',e=>{
+  if(!run)return;
+  if(run.done){resClick(e);return}
+  const mb=e.target.closest('[data-mn]');if(mb){mnemo(run.i,true);return}
+  const o=e.target.closest('.ro button'),k=e.target.closest('.nav button');
+  if(o&&!o.disabled){
+    const j=+o.dataset.j,i=run.i,q=run.qs[i],pk=run.pk[i];
+    if(run.cfg.mode==='i'){
+      if(!pk.includes(j))pk.push(j);
+      if(q.c.every(x=>pk.includes(x))){run.sv[i]=true;drawRun();mnemo(i)}else drawRun();
+    }else if(q.c.length>1){
+      run.pk[i]=pk.includes(j)?pk.filter(x=>x!==j):[...pk,j];drawRun();
+    }else{run.pk[i]=[j];drawRun();if(i<run.qs.length-1)setTimeout(()=>{if(run&&!run.done&&run.i===i){run.i++;drawRun()}},250)}
+  }
+  if(k){run.i=+k.dataset.k;drawRun()}
+});
+$('#prev').onclick=()=>{if(run&&!run.done&&run.i>0){run.i--;drawRun()}};
+$('#next').onclick=async()=>{
+  if(!run||run.done)return;
+  if(run.i<run.qs.length-1){run.i++;drawRun();return}
+  const left=run.cfg.mode==='i'?run.sv.filter(x=>!x).length:run.pk.filter(x=>!x.length).length;
+  if(left&&!(await ask(`${left} ta savolga javob berilmagan. Testni yakunlaysizmi?`,'Yakunlash')))return;
+  finish();
+};
+$('#rx').onclick=async()=>{if(!run)return;if(run.done||await ask('Testdan chiqasizmi? Natija saqlanmaydi.','Chiqish',1))closeRun()};
+function closeRun(){clearInterval(tick);run=null;tgBack(false);$('#run').classList.remove('on');document.body.style.overflow='';render()}
+function finish(){
+  const r=run;if(!r||r.done)return;r.done=true;clearInterval(tick);
+  const ok=r.qs.filter((q,k)=>isRight(k)).length,p=Math.round(ok/r.qs.length*100);
+  const t=r.t;t.last={p,ok,n:r.qs.length,at:Date.now()};t.best=Math.max(t.best??0,p);save(t);
+  const sec=Math.round((Date.now()-r.start)/1000);
+  const wrong=r.qs.map((q,k)=>({q,k})).filter(x=>!isRight(x.k));
+  r.wrong=wrong.map(x=>x.q.src);
+  $('#pgb').style.width='100%';$('#rf').hidden=true;
+  const col=p>=86?'var(--ok)':p>=56?'var(--pri)':'var(--bad)';
+  const yours=x=>{const pk=r.cfg.mode==='i'?wrongPk(x.q,r.pk[x.k]):r.pk[x.k];return pk.length?pk.map(j=>esc(x.q.o[j])).join(', '):'javob berilmagan'};
+  $('#rbody').innerHTML=`<div class="res"><div class="cnt">Natija${r.cfg.mode==='i'?' (birinchi urinish bo‘yicha)':''}</div><div class="big" style="color:${col}">${p}%</div>
+   <p>${ok} ta to‘g‘ri, ${r.qs.length-ok} ta xato · ${Math.floor(sec/60)} daq ${sec%60} soniya</p>
+   <div class="bar">${wrong.length?'<button class="btn go" data-r="wrong">Xatolarni qayta ishlash</button>':''}<button class="btn p" data-r="again">Qaytadan</button><button class="btn" data-r="close">Yopish</button></div></div>
+   ${wrong.length?`<div class="wl"><h3>Xato javoblar (${wrong.length})</h3>${wrong.map(x=>`<div class="wi"><p>${esc(x.q.q)}</p><div class="y">${r.cfg.mode==='i'?'Xato tanlaganlaringiz':'Sizning javobingiz'}: ${yours(x)}</div><div class="r">To‘g‘ri javob: ${x.q.c.map(j=>esc(x.q.o[j])).join(', ')}</div></div>`).join('')}</div>`:'<p style="text-align:center;font-size:20px">Barcha javoblar to‘g‘ri — ajoyib! 🎉</p>'}`;
+  $('#rb').scrollTop=0;
+}
+function resClick(e){
+  const b=e.target.closest('[data-r]');if(!b)return;const r=run;
+  if(b.dataset.r==='close')closeRun();
+  if(b.dataset.r==='again')startRun(r.t,r.t.qs.filter(has),r.cfg);
+  if(b.dataset.r==='wrong')startRun(r.t,r.wrong,{...r.cfg,cnt:r.wrong.length});
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#ov').classList.contains('on')&&!abortAI)closeDlg();return}
+  if(!run||run.done||$('#ov').classList.contains('on'))return;
+  if(e.target.matches&&e.target.matches('input,textarea,select'))return;
+  const k=e.key.toUpperCase();let j=L.indexOf(k);if(j<0&&/^[1-9]$/.test(k))j=+k-1;
+  if(j>=0&&run.qs[run.i]&&j<run.qs[run.i].o.length){const btn=document.querySelector(`.ro button[data-j="${j}"]`);btn&&btn.click()}
+  else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();$('#next').click()}
+  else if(e.key==='ArrowLeft')$('#prev').click();
+});
+
+/* ---------- sun'iy intellekt: eslab qolish usuli ---------- */
+function mnHtml(k){
+  const q=run.qs[k],m=run.mn[k]||{},txt=m.text||q.src.m||'';
+  if(m.off)return'';
+  if(!txt)return`<p class="lb">Eslab qolish usuli</p><p class="mt">${m.err?esc(m.err):'Sun’iy intellekt o‘ylamoqda…'}</p>${m.err?'<div class="mb"><button data-mn="1">Qayta urinish</button></div>':''}`;
+  const [h,...rest]=txt.trim().split('\n').filter(x=>x.trim());
+  return`<p class="lb">Eslab qolish usuli</p><p class="mt">${esc((h||'').replace(/^[*#\s]+|[*\s]+$/g,''))}</p><p class="mx">${esc(rest.join(' ').replace(/\*/g,''))}</p>${m.busy?'':'<div class="mb"><button data-mn="1">Boshqa usul</button></div>'}`;
+}
+function paintMn(k){if(run&&run.i===k&&run.sv[k]){const b=$('#mn');if(b){b.innerHTML=mnHtml(k);b.hidden=!b.innerHTML}}}
+async function mnemo(k,force){
+  const r=run,q=r.qs[k];
+  if(!force&&(q.src.m||r.mn[k]))return;
+  if(r.mn[k]&&r.mn[k].busy)return;
+  const st=r.mn[k]={busy:true,text:''};
+  if(force)q.src.m='';
+  paintMn(k);
+  const sample=await getSample();
+  if(!sample){st.busy=false;st.off=true;paintMn(k);return}
+  const ans=q.c.map(j=>q.o[j]).join('; ');
+  const prompt=`Sen o‘quvchilarga test javoblarini yodlashda yordam beradigan quvnoq o‘qituvchisan. Quyidagi savol va uning to‘g‘ri javob(lar)ini oson eslab qolish uchun bitta qisqa, kulgili va esda qolarli “kalit ibora” (mnemonika) o‘ylab top. Ibora to‘g‘ri javob so‘zining tovushlari yoki bo‘g‘inlariga o‘xshash so‘zlardan tuzilsin va savoldagi asosiy so‘z bilan bog‘lansin. Agar to‘g‘ri javob bir nechta bo‘lsa, hammasini bitta iboraga jamla.
+Misol: Savol: “Moychechak qaysi turkumga kiradi?” To‘g‘ri javob: “Sutchikandoshlar”. Kalit ibora: “Mushuk sut ichdi” — moychechak ↔ mushuk, sut ichdi ↔ sutchikan.
+${force?'Oldingisidan butunlay boshqacha, yangi ibora o‘ylab top.\n':''}
+Javobni o‘zbek tilida, savol qaysi yozuvda (lotin yoki kirill) bo‘lsa o‘sha yozuvda, markdown va qo‘shtirnoqsiz, aynan ikki qatorda yoz:
+1-qator: faqat kalit iboraning o‘zi (ko‘pi bilan 8 so‘z).
+2-qator: ibora javob bilan qanday bog‘langanini bitta qisqa gapda tushuntir.
+
+Savol: ${q.q}
+To‘g‘ri javob: ${ans}`;
+  try{
+    const res=await sample(prompt,{modelTier:'quick',cache:!force,onText:({text})=>{st.text=text;paintMn(k)}});
+    st.text=res.text;st.busy=false;
+    if(st.text.trim()){q.src.m=st.text.trim();save(r.t)}
+  }catch(e){
+    st.busy=false;st.text='';
+    if(e&&e.code==='not_granted')st.off=true;else st.err=e&&e.code==='rate_limited'?'Juda ko‘p so‘rov — birozdan keyin urinib ko‘ring.':'Usulni olib bo‘lmadi.';
+  }
+  paintMn(k);
+}
+
+/* ---------- namuna ---------- */
+function SAMPLE(){return[
+ {q:'Kompyuterning “miyasi” deb qaysi qurilma ataladi?',o:['Monitor','Protsessor','Klaviatura','Printer'],c:[1]},
+ {q:'1 bayt necha bitga teng?',o:['4','16','8','2'],c:[2]},
+ {q:'Quyidagilardan qaysilari kiritish qurilmasi?',o:['Sichqoncha','Karnay','Klaviatura','Proyektor'],c:[0,2]},
+ {q:'Microsoft Word qanday dastur?',o:['Jadval muharriri','Matn muharriri','Brauzer','Antivirus'],c:[1]},
+ {q:'Internet sahifalarini ko‘rish uchun qaysi dastur ishlatiladi?',o:['Excel','Paint','Brauzer','Kalkulyator'],c:[2]},
+ {q:'Ma’lumotni saqlash uchun qaysi qurilmalar ishlatiladi?',o:['SSD disk','Mikrofon','Fleshka','Skaner'],c:[0,2]}
+]}
+
+/* ---------- Telegram Mini App va to'liq ekran ---------- */
+let tg=null;
+const inTg=/tgWebApp/.test(location.hash+location.search)||!!window.TelegramWebviewProxy||(()=>{try{return sessionStorage.getItem('socius-tg')==='1'}catch(e){return false}})();
+const fsOn=()=>tg?!!tg.isFullscreen:!!document.fullscreenElement;
+const tgFs=()=>tg&&typeof tg.requestFullscreen==='function'&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0');
+function fsBtn(){
+  const b=$('#fs');
+  b.hidden=!(tg?tgFs():!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen));
+  b.textContent=fsOn()?'✕ Kichraytirish':'⛶ To‘liq ekran';
+}
+$('#fs').onclick=async()=>{
+  try{
+    if(tg){fsOn()?tg.exitFullscreen():tg.requestFullscreen()}
+    else if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch(e){toast('To‘liq ekran rejimi bu yerda ishlamaydi')}
+  setTimeout(fsBtn,300);
+};
+document.addEventListener('fullscreenchange',fsBtn);
+function tgBack(){
+  if(!tg||!tg.BackButton)return;
+  try{tg.BackButton.show()}catch(e){}
+}
+const tgTheme=()=>{document.documentElement.dataset.theme=tg.colorScheme==='dark'?'dark':'light'};
+if(inTg)loadJs('https://telegram.org/js/telegram-web-app.js?59').then(()=>{
+  tg=window.Telegram&&window.Telegram.WebApp;if(!tg)return;
+  try{sessionStorage.setItem('socius-tg','1')}catch(e){}
+  document.documentElement.classList.add('tg');
+  tg.ready();tg.expand();
+  try{tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}
+  tgTheme();tg.onEvent('themeChanged',tgTheme);
+  try{tg.setHeaderColor(tg.colorScheme==='dark'?'#0c1130':'#2340ff')}catch(e){}
+  tg.onEvent('fullscreenChanged',fsBtn);
+  tg.onEvent('fullscreenFailed',()=>toast('To‘liq ekran rejimini yoqib bo‘lmadi'));
+  tg.BackButton&&tg.BackButton.onClick(()=>{if($('#ov').classList.contains('on'))closeDlg();else if(run)$('#rx').click();else location.href='./'});tgBack();
+  if(tgFs()){try{tg.requestFullscreen()}catch(e){}}
+  fsBtn();
+}).catch(()=>{});
+fsBtn();
+
+init();
+}
+</script>
+</body>
+</html>
