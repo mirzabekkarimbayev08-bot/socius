@@ -216,16 +216,16 @@ function drop(t){
 }
 /* eski saqlangan savollarda bitta variantga qo'shilib qolgan "G) … H) …" larni ajratish */
 function splitOpts(o){
-  const out=[];
-  for(const x of o){
+  const out=[],map=[];
+  o.forEach((x,i)=>{
     const ps=String(x).split(/\s+(?=[A-T]\)\s)/);
-    if(ps.length>1&&ps.slice(1).every((p,k)=>p[0]>='G'&&p[0]===L[out.length+1+k])){out.push(ps[0]);ps.slice(1).forEach(p=>out.push(p.replace(/^[A-T]\)\s*/,'')))}
-    else out.push(x);
-  }
-  return out;
+    if(ps.length>1&&ps.slice(1).every((p,k)=>p[0]>='G'&&p[0]===L[out.length+1+k])){map.push(ps.map((_,k)=>out.length+k));out.push(ps[0]);ps.slice(1).forEach(p=>out.push(p.replace(/^[A-T]\)\s*/,'')))}
+    else{map.push([out.length]);out.push(x)}
+  });
+  return{o:out,map};
 }
 let fixedTopics=new Set();
-const clean=x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.qs)?{...x,qs:x.qs.filter(q=>q&&Array.isArray(q.o)).map(q=>{const o=splitOpts(q.o);if(o.length!==q.o.length)fixedTopics.add(x.id);return{...q,o,c:[...cs(q)]}})}:null;
+const clean=x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.qs)?{...x,qs:x.qs.filter(q=>q&&Array.isArray(q.o)).map(q=>{const r=splitOpts(q.o);if(r.o.length===q.o.length)return{...q,o:[...q.o],c:[...cs(q)]};fixedTopics.add(x.id);return{...q,o:r.o,c:cs(q).flatMap(j=>r.map[j]||[]).sort((a,b)=>a-b)}})}:null;
 async function init(){
   try{
     const c=window.claude;
