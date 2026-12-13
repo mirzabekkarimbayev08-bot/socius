@@ -214,7 +214,18 @@ function save(t){
 function drop(t){
   if(db){clearTimeout(timers[t.id]);chain=chain.then(()=>db.doc(path(t.id)).delete()).catch(()=>{mode='err';status()})}else lsSave();
 }
-const clean=x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.qs)?{...x,qs:x.qs.filter(q=>q&&Array.isArray(q.o)).map(q=>({...q,o:[...q.o],c:[...cs(q)]}))}:null;
+/* eski saqlangan savollarda bitta variantga qo'shilib qolgan "G) … H) …" larni ajratish */
+function splitOpts(o){
+  const out=[];
+  for(const x of o){
+    const ps=String(x).split(/\s+(?=[A-T]\)\s)/);
+    if(ps.length>1&&ps.slice(1).every((p,k)=>p[0]>='G'&&p[0]===L[out.length+1+k])){out.push(ps[0]);ps.slice(1).forEach(p=>out.push(p.replace(/^[A-T]\)\s*/,'')))}
+    else out.push(x);
+  }
+  return out;
+}
+let fixedTopics=new Set();
+const clean=x=>x&&typeof x==='object'&&x.id&&Array.isArray(x.qs)?{...x,qs:x.qs.filter(q=>q&&Array.isArray(q.o)).map(q=>{const o=splitOpts(q.o);if(o.length!==q.o.length)fixedTopics.add(x.id);return{...q,o,c:[...cs(q)]}})}:null;
 async function init(){
   try{
     const c=window.claude;
@@ -231,6 +242,7 @@ async function init(){
   }catch(e){db=null;mode='load'}
   if(!db){mode='local';topics=lsLoad().map(clean).filter(Boolean)}
   topics.sort((a,b)=>(a.c||0)-(b.c||0));
+  topics.filter(t=>fixedTopics.has(t.id)).forEach(save);
   cur=topics[0]?.id||null;
   status();render();
 }
